@@ -251,8 +251,23 @@ useEffect(() => {
   setShowTimeShiftModal(false);
 };
 
-  const currentDayData = selectedDate ? (fullSchedule[selectedDate] || { items: [], metadata: { locationName: '未設定', forecast: [], isLive: false } }) : null;
-  if (!currentDayData) return null;
+const currentDayData = selectedDate
+  ? (fullSchedule[selectedDate] || {
+      items: [],
+      metadata: {
+        locationName: '未設定',
+        forecast: [],
+        isLive: false
+      }
+    })
+  : {
+      items: [],
+      metadata: {
+        locationName: '未設定',
+        forecast: [],
+        isLive: false
+      }
+    };
 
 
 
