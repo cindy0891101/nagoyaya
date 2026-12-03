@@ -338,7 +338,7 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
            <button 
              onClick={() => isEditMode && selectedDate && (setTempMetadata({...currentDayData!.metadata}), setSearchQuery(''), setShowWeatherModal(true))}
              disabled={!selectedDate && isEditMode}
-             className={`text-sm font-bold text-ink bg-white/60 px-5 py-2 rounded-full border border-paper shadow-sm text-center min-w-[120px] tracking-tight flex items-center justify-center gap-2 ${isEditMode && selectedDate ? 'hover:bg-white active:scale-95 transition-all cursor-pointer' : 'opacity-50'}`}
+             className={`text-sm font-bold px-5 py-2 rounded-full border shadow-sm text-center min-w-[120px] tracking-tight flex items-center justify-center gap-2 ${isEditMode && selectedDate ? 'hover:opacity-80 active:scale-95 transition-all cursor-pointer' : 'opacity-50'}`} style={{   backgroundColor: 'var(--trip-surface)',   borderColor: 'var(--trip-primary)',   color: 'var(--trip-text)' }}
            >
              {currentDayData?.metadata?.locationName || '未設定'}
              {isEditMode && selectedDate && <i className="fa-solid fa-pen text-[9px] opacity-40"></i>}
@@ -347,13 +347,13 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
       </div>
       
       <div className="px-1 -mt-4">
-        <p className="text-earth-dark font-bold text-xs">{timeLeft}</p>
+        <p className="font-bold text-xs" style={{ color: 'var(--trip-text)' }}>{timeLeft}</p>
       </div>
 
       <div className="space-y-2 overflow-x-hidden px-1">
         <div className="flex justify-between items-center px-1">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold text-earth-dark uppercase tracking-widest">當日預報</span>
+            <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: 'var(--trip-text)' }}>當日預報</span>
           </div>
         </div>
         {currentDayData?.metadata?.forecast?.length > 0 ? (
@@ -368,7 +368,7 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
                   color: 'var(--trip-text)',
                 }}
               >
-                <span className="text-[10px] font-bold text-earth-dark block mb-2">{w.hour}</span>
+                <span className="text-[10px] font-bold block mb-2" style={{ color: 'var(--trip-text)' }}>{w.hour}</span>
                 <div className="h-8 flex items-center justify-center mb-1">
                   {getWeatherIcon(w.condition, w.hour, w.temp)}
                 </div>
@@ -384,9 +384,18 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
             ))}
           </div>
         ) : (
-          <div className="py-16 text-center border-2 border-dashed border-paper rounded-[2.5rem] bg-white/10 opacity-60">
-            <p className="text-xs font-bold text-earth-dark italic">尚未設定目的地或地點</p>
-          </div>
+          <div
+  className="py-16 text-center border-2 border-dashed rounded-[2.5rem] opacity-60"
+  style={{
+    borderColor: 'var(--trip-primary)',
+    backgroundColor: 'var(--trip-surface)',
+    color: 'var(--trip-text)'
+  }}
+>
+  <p className="text-xs font-bold italic" style={{ color: 'var(--trip-text)' }}>
+    尚未設定目的地或地點
+  </p>
+</div>
         )}
       </div>
 
@@ -416,9 +425,9 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
         ))}
         {isEditMode && (
           <div className="flex gap-2 items-center pl-2">
-            <button onClick={() => setShowDateModal(true)} className="flex-shrink-0 w-14 h-14 rounded-full border-2 border-dashed border-paper bg-white/20 flex items-center justify-center text-ink active:scale-90 transition-all shadow-sm"><i className="fa-solid fa-plus text-xs"></i></button>
+            <button onClick={() => setShowDateModal(true)} className="flex-shrink-0 w-14 h-14 rounded-full border-2 border-dashed flex items-center justify-center active:scale-90 transition-all shadow-sm" style={{   borderColor: 'var(--trip-primary)',   backgroundColor: 'var(--trip-surface)',   color: 'var(--trip-text)' }}><i className="fa-solid fa-plus text-xs"></i></button>
             {dates.length > 0 && (
-              <button onClick={() => setShowManageDatesModal(true)} className="flex-shrink-0 w-14 h-14 rounded-full border-2 border-paper bg-white/20 flex items-center justify-center text-ink active:scale-90 transition-all shadow-sm"><i className="fa-solid fa-gear text-xs"></i></button>
+              <button onClick={() => setShowManageDatesModal(true)} className="flex-shrink-0 w-14 h-14 rounded-full border-2 flex items-center justify-center active:scale-90 transition-all shadow-sm" style={{   borderColor: 'var(--trip-primary)',   backgroundColor: 'var(--trip-surface)',   color: 'var(--trip-text)' }}><i className="fa-solid fa-gear text-xs"></i></button>
             )}
           </div>
         )}
@@ -427,7 +436,7 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
       <div className="space-y-6 overflow-x-hidden relative px-1">
         {isEditMode && (currentDayData?.items?.length || 0) > 0 && (
           <div className="flex justify-end mb-2 pr-1">
-            <button onClick={() => setShowTimeShiftModal(true)} className="text-[10px] font-bold text-stamp bg-stamp/10 px-4 py-2 rounded-full border border-stamp/20 flex items-center gap-2 hover:bg-stamp/20 transition-all shadow-sm"><i className="fa-solid fa-clock-rotate-left"></i> 時程調整</button>
+            <button onClick={() => setShowTimeShiftModal(true)} className="text-[10px] font-bold px-4 py-2 rounded-full border flex items-center gap-2 hover:opacity-80 transition-all shadow-sm" style={{   color: 'var(--trip-accent)',   backgroundColor: 'var(--trip-surface)',   borderColor: 'var(--trip-accent)' }}><i className="fa-solid fa-clock-rotate-left"></i> 時程調整</button>
           </div>
         )}
         {currentDayData?.items?.length > 0 ? currentDayData.items.map((item, index) => (
