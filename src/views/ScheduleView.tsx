@@ -361,13 +361,26 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
         {currentDayData?.metadata?.forecast?.length > 0 ? (
           <div className="flex gap-3 overflow-x-auto no-scrollbar py-2 px-1 snap-x snap-mandatory">
             {currentDayData.metadata.forecast.map((w, idx) => (
-              <div key={idx} className="bg-white/95 backdrop-blur-sm p-4 rounded-3xl min-w-[105px] text-center border-2 border-paper/40 shadow-xl flex-shrink-0 snap-start animate-in fade-in duration-500">
+              <div
+                key={idx}
+                className="backdrop-blur-sm p-4 rounded-3xl min-w-[105px] text-center border-2 shadow-xl flex-shrink-0 snap-start animate-in fade-in duration-500"
+                style={{
+                  backgroundColor: 'var(--trip-surface)',
+                  borderColor: 'var(--trip-primary)',
+                  color: 'var(--trip-text)',
+                }}
+              >
                 <span className="text-[10px] font-bold text-earth-dark block mb-2">{w.hour}</span>
                 <div className="h-8 flex items-center justify-center mb-1">
                   {getWeatherIcon(w.condition, w.hour, w.temp)}
                 </div>
                 <div className="space-y-0.5">
-                  <span className="text-sm font-bold text-ink block">{w.temp}°C</span>
+                  <span
+                    className="text-sm font-bold block"
+                    style={{ color: 'var(--trip-text)' }}
+                  >
+                    {w.temp}°C
+                  </span>
                 </div>
               </div>
             ))}
@@ -435,16 +448,26 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
               </span>
             </div>
             
-            <div
-              onClick={() => isEditMode && (setEditingItem(item), setShowEditModal(true))}
-              className={`bg-white rounded-[2rem] p-6 shadow-md border-2 border-paper/30
-                ${isEditMode ? 'hover:border-harbor/40 cursor-pointer' : ''}
-                transition-all flex justify-between items-center`}
-            >
+           <div
+                onClick={() => isEditMode && (setEditingItem(item), setShowEditModal(true))}
+                className={`rounded-[2rem] p-6 shadow-md border-2
+                  ${isEditMode ? 'hover:opacity-90 cursor-pointer' : ''}
+                  transition-all flex justify-between items-center`}
+                style={{
+                  backgroundColor: 'var(--trip-surface)',
+                  borderColor: 'var(--trip-primary)',
+                  color: 'var(--trip-text)',
+                }}
+              >
               <div className="flex-grow space-y-1 pl-2">  
               <div className="text-sm font-bold text-earth-dark tracking-wide">{item.time}</div>
                 <div className="flex items-start justify-between gap-3">
-              <h4 className="text-xl font-bold text-ink leading-tight">{item.location}</h4>
+              <h4
+                className="text-xl font-bold leading-tight"
+                style={{ color: 'var(--trip-text)' }}
+              >
+                {item.location}
+              </h4>
               {item.link && (
                 <a
                   href={item.link}
@@ -504,7 +527,8 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
               )}
             </div>
                  {item.address && (<div onClick={(e) => { e.stopPropagation();openInGoogleMaps(item.address!)  }}
-                   className="text-[10px] font-bold text-harbor flex items-center gap-1.5 mt-1 cursor-pointer hover:underline" >
+                   className="text-[10px] font-bold flex items-center gap-1.5 mt-1 cursor-pointer hover:underline"
+                    style={{ color: 'var(--trip-primary)' }} >
                    <i className="fa-solid fa-location-dot"></i><span className="truncate max-w-[150px]">{item.address}</span> </div>)}
                {item.transportMode && item.travelMinutes !== undefined && (
                 <div className="mt-1 flex items-center gap-2 text-[11px] font-bold text-earth-dark opacity-80">
