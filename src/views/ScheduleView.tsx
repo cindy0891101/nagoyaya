@@ -750,14 +750,14 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
       <Modal isOpen={showEditModal} onClose={() => setShowEditModal(false)} title="行程細節設定">
         {editingItem && (
           <div className="space-y-6 px-1 pb-6 overflow-x-hidden">
-            <div className="space-y-2"><label className="text-[10px] font-bold text-earth-dark uppercase pl-1">項目名稱</label><input type="text" value={editingItem.location} onChange={(e) => setEditingItem({...editingItem, location: e.target.value})} className="w-full h-[56px] p-5 rounded-[2rem] font-bold shadow-sm outline-none"
+            <div className="space-y-2"><label className="text-[10px] font-bold uppercase pl-1" style={{ color: 'var(--trip-text)' }}>項目名稱</label><input type="text" value={editingItem.location} onChange={(e) => setEditingItem({...editingItem, location: e.target.value})} className="w-full h-[56px] p-5 rounded-[2rem] font-bold shadow-sm outline-none"
               style={{
                 backgroundColor: 'var(--trip-background)',
                 border: '2px solid var(--trip-primary)',
                 color: 'var(--trip-text)',
               }} /></div>
             <div className="space-y-2">
-              <label className="text-[10px] font-bold text-earth-dark uppercase pl-1">
+              <label className="text-[10px] font-bold uppercase pl-1" style={{ color: 'var(--trip-text)' }}>
                 地點地址 (Google Map)
               </label>
               <input
@@ -776,7 +776,7 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
               />
             </div>
                         <div className="space-y-2">
-              <label className="text-[10px] font-bold text-earth-dark uppercase pl-1">
+              <label className="text-[10px] font-bold uppercase pl-1" style={{ color: 'var(--trip-text)' }}>
                 相關連結
               </label>
               <input
@@ -795,7 +795,7 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
               />
             </div>
             <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-earth-dark uppercase pl-1">
+                  <label className="text-[10px] font-bold uppercase pl-1" style={{ color: 'var(--trip-text)' }}>
                     預計時間
                   </label>
                   <input
@@ -812,7 +812,7 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
                 </div>
                {/* 交通方式 */}
                 <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-earth-dark uppercase pl-1">
+                  <label className="text-[10px] font-bold uppercase pl-1" style={{ color: 'var(--trip-text)' }}>
                     交通方式
                   </label>
                 
@@ -864,7 +864,7 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
                 </div>
             {/* 移動時間 */}
               <div className="space-y-2">
-                <label className="text-[10px] font-bold text-earth-dark uppercase pl-1">
+                <label className="text-[10px] font-bold uppercase pl-1" style={{ color: 'var(--trip-text)' }}>
                   移動時間
                 </label>
               
@@ -931,7 +931,7 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
                 })()}
               </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-bold text-earth-dark uppercase pl-1">行程類別</label>
+              <label className="text-[10px] font-bold uppercase pl-1" style={{ color: 'var(--trip-text)' }}>行程類別</label>
               <div
                   className="grid grid-cols-6 gap-2 p-2 rounded-[1.5rem] shadow-sm"
                   style={{
@@ -960,7 +960,7 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
                 })}
               </div>
             </div>
-                  <div className="space-y-2"><label className="text-[10px] font-bold text-earth-dark uppercase pl-1">行程備註細節</label><textarea
+                  <div className="space-y-2"><label className="text-[10px] font-bold uppercase pl-1" style={{ color: 'var(--trip-text)' }}>行程備註細節</label><textarea
         value={editingItem.note}
         onChange={(e) => setEditingItem({...editingItem, note: e.target.value})}
         className="w-full p-5 rounded-[2rem] text-sm min-h-[100px] shadow-sm outline-none"
