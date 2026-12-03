@@ -247,10 +247,11 @@ export const getTrips = async (): Promise<TripSummary[]> => {
     accent: data.theme?.accent || '#DC8670',
     text: data.theme?.text || '#2B2C2B',
     nav: data.theme?.nav || '#2B2C2B',
-  },
+        },
+      };
+    };
+  );
 };
-};
-  };
 // 建立新旅行
 export const createTrip = async (trip: {
   name: string;
