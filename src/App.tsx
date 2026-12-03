@@ -42,8 +42,21 @@ const App: React.FC = () => {
     const loadTrips = async () => {
       try {
         await dbService.initAuth();
+
         const data = await getTrips();
         setTrips(data);
+
+        // 讀取上次選擇的旅行
+        const lastTripId = localStorage.getItem('lastSelectedTripId');
+
+        // 確認上次選擇的旅行仍然存在
+        if (lastTripId && data.some(trip => trip.id === lastTripId)) {
+          setCurrentTripId(lastTripId);
+          setSelectedTripId(lastTripId);
+        } else {
+          // 沒有紀錄或旅行已不存在，就顯示旅行目錄
+          localStorage.removeItem('lastSelectedTripId');
+        }
       } catch (error) {
         console.error('讀取旅行目錄失敗：', error);
         alert('讀取旅行目錄失敗，請確認網路及 Firebase 權限。');
@@ -59,6 +72,10 @@ const App: React.FC = () => {
   const handleSelectTrip = (tripId: string) => {
     setCurrentTripId(tripId);
     setSelectedTripId(tripId);
+
+    // 記住這次選擇的旅行
+    localStorage.setItem('lastSelectedTripId', tripId);
+
     setActiveTab('schedule');
     setIsEditMode(false);
     setMembers([]);
