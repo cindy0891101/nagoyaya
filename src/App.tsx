@@ -7,22 +7,111 @@ import PlanningView from './views/PlanningView';
 import MembersView from './views/MembersView';
 import { Modal, NordicButton } from './components/Shared';
 import type { Member } from './types';
-import { dbService } from './firebaseService';
-import { uploadMemberAvatar } from './firebaseService';
+import {
+  dbService,
+  uploadMemberAvatar,
+  getTrips,
+  createTrip,
+  setCurrentTripId,
+} from './firebaseService';
+import type { TripSummary } from './firebaseService';
 
 const App: React.FC = () => {
+  // 旅行目錄
+  const [trips, setTrips] = useState<TripSummary[]>([]);
+  const [selectedTripId, setSelectedTripId] = useState<string | null>(null);
+  const [isLoadingTrips, setIsLoadingTrips] = useState(true);
+  const [showCreateTrip, setShowCreateTrip] = useState(false);
+
+  const [newTripName, setNewTripName] = useState('');
+  const [newTripDestination, setNewTripDestination] = useState('');
+  const [newTripStartDate, setNewTripStartDate] = useState('');
+  const [newTripEndDate, setNewTripEndDate] = useState('');
+  const [isCreatingTrip, setIsCreatingTrip] = useState(false);
+
+  // 原本的頁面狀態
   const [activeTab, setActiveTab] = useState<'schedule' | 'bookings' | 'expense' | 'planning' | 'members'>('schedule');
   const [isEditMode, setIsEditMode] = useState(false);
   const [showLockModal, setShowLockModal] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [members, setMembers] = useState<Member[]>([]);
   const [sharedDriveUrl, setSharedDriveUrl] = useState<string>('');
-  
+
+  // 初始化登入並讀取旅行目錄
   useEffect(() => {
-    dbService.initAuth().catch(() => console.log("Auth initialized in local mode"));
+    const loadTrips = async () => {
+      try {
+        await dbService.initAuth();
+        const data = await getTrips();
+        setTrips(data);
+      } catch (error) {
+        console.error('讀取旅行目錄失敗：', error);
+        alert('讀取旅行目錄失敗，請確認網路及 Firebase 權限。');
+      } finally {
+        setIsLoadingTrips(false);
+      }
+    };
+
+    loadTrips();
   }, []);
 
+  // 選擇旅行
+  const handleSelectTrip = (tripId: string) => {
+    setCurrentTripId(tripId);
+    setSelectedTripId(tripId);
+    setActiveTab('schedule');
+    setIsEditMode(false);
+    setMembers([]);
+    setSharedDriveUrl('');
+  };
+
+  // 返回旅行目錄
+  const handleBackToDirectory = () => {
+    setSelectedTripId(null);
+    setIsEditMode(false);
+    setShowLockModal(false);
+    setActiveTab('schedule');
+  };
+
+  // 新增旅行
+  const handleCreateTrip = async () => {
+    if (!newTripName.trim()) {
+      alert('請輸入旅行名稱');
+      return;
+    }
+
+    try {
+      setIsCreatingTrip(true);
+
+      const newTripId = await createTrip({
+        name: newTripName.trim(),
+        destination: newTripDestination.trim(),
+        startDate: newTripStartDate,
+        endDate: newTripEndDate,
+      });
+
+      const updatedTrips = await getTrips();
+      setTrips(updatedTrips);
+
+      setShowCreateTrip(false);
+      setNewTripName('');
+      setNewTripDestination('');
+      setNewTripStartDate('');
+      setNewTripEndDate('');
+
+      handleSelectTrip(newTripId);
+    } catch (error) {
+      console.error('建立旅行失敗：', error);
+      alert('建立旅行失敗，請稍後再試。');
+    } finally {
+      setIsCreatingTrip(false);
+    }
+  };
+
+  // 依目前旅行重新訂閱資料
   useEffect(() => {
+    if (!selectedTripId) return;
+
     const unsubscribeMembers = dbService.subscribeField('members', (data) => {
       if (data && Array.isArray(data)) {
         setMembers(data);
@@ -30,16 +119,16 @@ const App: React.FC = () => {
         dbService.updateField('members', []);
       }
     });
-    
+
     const unsubscribeDrive = dbService.subscribeField('sharedDriveUrl', (data) => {
       setSharedDriveUrl(data || '');
     });
-    
+
     return () => {
       if (typeof unsubscribeMembers === 'function') unsubscribeMembers();
       if (typeof unsubscribeDrive === 'function') unsubscribeDrive();
     };
-  }, []);
+  }, [selectedTripId]);
 
   const saveMembersToCloud = (updatedMembers: Member[]) => {
     setMembers(updatedMembers);
@@ -81,16 +170,14 @@ const App: React.FC = () => {
   };
 
   const updateMemberAvatar = async (id: string, file: File) => {
+    const url = await uploadMemberAvatar(id, file, members);
 
-  const url = await uploadMemberAvatar(id, file, members);
-
-  // ⭐ 關鍵：立刻更新本地 members，UI 才會動
-  setMembers(prev =>
-    prev.map(m =>
-      m.id === id ? { ...m, avatar: url } : m
-    )
-  );
-};
+    setMembers(prev =>
+      prev.map(m =>
+        m.id === id ? { ...m, avatar: url } : m
+      )
+    );
+  };
 
   const updateSharedDriveUrl = (url: string) => {
     setSharedDriveUrl(url);
@@ -98,28 +185,29 @@ const App: React.FC = () => {
   };
 
   const updateMemberInfo = (id: string, name: string, title: string) => {
-  saveMembersToCloud(
-    members.map(m =>
-      m.id === id ? { ...m, name, title } : m
-    )
-  );
-};
+    saveMembersToCloud(
+      members.map(m =>
+        m.id === id ? { ...m, name, title } : m
+      )
+    );
+  };
 
+  // 原本五個功能頁面
   const renderContent = () => {
     switch (activeTab) {
-      case 'schedule': 
-        return <ScheduleView isEditMode={isEditMode} onToggleLock={handleToggleLock} />;
-      case 'bookings': 
-        return <BookingsView isEditMode={isEditMode} onToggleLock={handleToggleLock} />;
-      case 'expense': 
-        return <ExpenseView members={members || []} />;
-      case 'planning': 
-        return <PlanningView members={members || []} />;
-      case 'members': 
+      case 'schedule':
+        return <ScheduleView key={selectedTripId} isEditMode={isEditMode} onToggleLock={handleToggleLock} />;
+      case 'bookings':
+        return <BookingsView key={selectedTripId} isEditMode={isEditMode} onToggleLock={handleToggleLock} />;
+      case 'expense':
+        return <ExpenseView key={selectedTripId} members={members || []} />;
+      case 'planning':
+        return <PlanningView key={selectedTripId} members={members || []} />;
+      case 'members':
         return (
-          <MembersView 
-            members={members || []} 
-            onAddMember={addMember} 
+          <MembersView
+            members={members || []}
+            onAddMember={addMember}
             onUpdateAvatar={updateMemberAvatar}
             onDeleteMember={deleteMember}
             onUpdateMemberInfo={updateMemberInfo}
@@ -129,7 +217,8 @@ const App: React.FC = () => {
             onUpdateDriveUrl={updateSharedDriveUrl}
           />
         );
-      default: return <ScheduleView isEditMode={isEditMode} onToggleLock={handleToggleLock} />;
+      default:
+        return <ScheduleView isEditMode={isEditMode} onToggleLock={handleToggleLock} />;
     }
   };
 
@@ -141,12 +230,176 @@ const App: React.FC = () => {
     { id: 'members', icon: 'fa-user-group', label: '成員' }
   ];
 
+  const currentTrip = trips.find(trip => trip.id === selectedTripId);
+
+  // ======================================
+  // 旅行目錄畫面
+  // ======================================
+  if (!selectedTripId) {
+    return (
+      <div className="min-h-screen max-w-lg mx-auto bg-cream overflow-x-hidden relative flex flex-col px-5">
+        <div className="pt-[calc(env(safe-area-inset-top)+2rem)] pb-6">
+          <p className="text-steel text-xs font-bold tracking-[0.25em] mb-2">
+            MY TRAVEL COLLECTION
+          </p>
+          <h1 className="text-3xl font-bold text-ink">
+            我的旅行
+          </h1>
+          <p className="text-steel text-sm mt-2">
+            選擇一趟旅行，開始你的旅程
+          </p>
+        </div>
+
+        {isLoadingTrips ? (
+          <div className="flex-1 flex items-center justify-center text-steel">
+            正在讀取旅行資料...
+          </div>
+        ) : (
+          <>
+            <div className="space-y-4 pb-8">
+              {trips.map((trip) => (
+                <button
+                  key={trip.id}
+                  onClick={() => handleSelectTrip(trip.id)}
+                  className="w-full text-left bg-white rounded-3xl overflow-hidden shadow-sm border border-paper/60 active:scale-[0.98] transition-all"
+                >
+                  <div className="h-3 bg-harbor" />
+                  <div className="p-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h2 className="text-xl font-bold text-ink">
+                          {trip.name}
+                        </h2>
+                        {trip.destination && (
+                          <p className="text-steel text-sm mt-1">
+                            <i className="fa-solid fa-location-dot mr-2" />
+                            {trip.destination}
+                          </p>
+                        )}
+                      </div>
+                      <i className="fa-solid fa-chevron-right text-harbor mt-2" />
+                    </div>
+
+                    {(trip.startDate || trip.endDate) && (
+                      <p className="text-steel text-xs mt-4">
+                        <i className="fa-regular fa-calendar mr-2" />
+                        {trip.startDate || '日期未定'}
+                        {trip.endDate ? ` ～ ${trip.endDate}` : ''}
+                      </p>
+                    )}
+
+                    {trip.id === 'trip_2025_nordic_master' && (
+                      <span className="inline-block mt-4 text-xs font-bold text-harbor bg-cream px-3 py-1 rounded-full">
+                        原有旅行
+                      </span>
+                    )}
+                  </div>
+                </button>
+              ))}
+
+              <button
+                onClick={() => setShowCreateTrip(true)}
+                className="w-full min-h-32 border-2 border-dashed border-steel/50 rounded-3xl flex flex-col items-center justify-center gap-3 text-steel hover:bg-white/40 transition-colors"
+              >
+                <i className="fa-solid fa-circle-plus text-3xl" />
+                <span className="font-bold">新增一趟旅行</span>
+                <span className="text-xs">建立獨立的行程、預訂、記帳與成員資料</span>
+              </button>
+            </div>
+          </>
+        )}
+
+        {showCreateTrip && (
+          <div className="fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-5">
+            <div className="bg-cream w-full max-w-md rounded-3xl p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+              <div className="flex items-center justify-between mb-5">
+                <h2 className="text-xl font-bold text-ink">新增旅行</h2>
+                <button
+                  onClick={() => setShowCreateTrip(false)}
+                  className="text-steel text-xl"
+                  aria-label="關閉"
+                >
+                  <i className="fa-solid fa-xmark" />
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-bold text-ink mb-2">旅行名稱 *</label>
+                  <input
+                    value={newTripName}
+                    onChange={e => setNewTripName(e.target.value)}
+                    placeholder="例如：日本關西之旅"
+                    className="w-full p-3 rounded-xl border border-paper bg-white text-ink"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-ink mb-2">目的地</label>
+                  <input
+                    value={newTripDestination}
+                    onChange={e => setNewTripDestination(e.target.value)}
+                    placeholder="例如：名古屋、大阪、奈良"
+                    className="w-full p-3 rounded-xl border border-paper bg-white text-ink"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-ink mb-2">出發日期</label>
+                  <input
+                    type="date"
+                    value={newTripStartDate}
+                    onChange={e => setNewTripStartDate(e.target.value)}
+                    className="w-full p-3 rounded-xl border border-paper bg-white text-ink"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-ink mb-2">結束日期</label>
+                  <input
+                    type="date"
+                    value={newTripEndDate}
+                    onChange={e => setNewTripEndDate(e.target.value)}
+                    className="w-full p-3 rounded-xl border border-paper bg-white text-ink"
+                  />
+                </div>
+
+                <button
+                  onClick={handleCreateTrip}
+                  disabled={isCreatingTrip}
+                  className="w-full py-4 rounded-2xl bg-harbor text-white font-bold disabled:opacity-50"
+                >
+                  {isCreatingTrip ? '建立中...' : '建立旅行'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // ======================================
+  // 原本旅行功能畫面
+  // ======================================
   return (
     <div className="min-h-screen max-w-lg mx-auto bg-cream overflow-x-hidden relative flex flex-col">
-      {/* iOS Status Bar Spacer */}
       <div className="pt-[env(safe-area-inset-top)] flex-shrink-0" />
 
-      {/* Main content with padding adjustment */}
+      {/* 返回旅行目錄 */}
+      <div className="px-4 pt-3 pb-1 flex items-center justify-between">
+        <button
+          onClick={handleBackToDirectory}
+          className="text-harbor text-sm font-bold flex items-center gap-2 py-2"
+        >
+          <i className="fa-solid fa-chevron-left" />
+          旅行目錄
+        </button>
+        <span className="text-ink text-sm font-bold truncate max-w-[55%]">
+          {currentTrip?.name || '目前旅行'}
+        </span>
+      </div>
+
       <main className="w-full flex-grow overflow-x-hidden pb-[calc(6rem+env(safe-area-inset-bottom))]">
         {renderContent()}
       </main>
@@ -154,14 +407,14 @@ const App: React.FC = () => {
       <Modal isOpen={showLockModal} onClose={() => setShowLockModal(false)} title="啟用編輯權限">
         <div className="space-y-4 text-center overflow-x-hidden">
           <p className="text-steel text-sm font-bold">請輸入編輯密碼以開啟修改功能</p>
-          <input 
-            type="password" 
-            value={pinInput} 
-            onChange={(e) => setPinInput(e.target.value)} 
-            className="w-full p-4 text-center text-3xl tracking-[0.5em] bg-white border-2 border-paper rounded-2xl focus:border-harbor transition-colors" 
+          <input
+            type="password"
+            value={pinInput}
+            onChange={(e) => setPinInput(e.target.value)}
+            className="w-full p-4 text-center text-3xl tracking-[0.5em] bg-white border-2 border-paper rounded-2xl focus:border-harbor transition-colors"
             placeholder="***"
-            maxLength={3} 
-            autoFocus 
+            maxLength={3}
+            autoFocus
           />
           <NordicButton onClick={handleVerifyPin} className="w-full py-4">
             確認驗證
@@ -169,7 +422,6 @@ const App: React.FC = () => {
         </div>
       </Modal>
 
-      {/* Nav with Safe Area handling */}
       <nav className="fixed bottom-0 left-0 right-0 glass-nav z-50">
         <div className="max-w-lg mx-auto flex justify-around items-center h-20 px-4">
           {navItems.map((item) => {
@@ -184,13 +436,15 @@ const App: React.FC = () => {
                   <div className="absolute top-[-12px] w-12 h-1.5 bg-harbor rounded-full animate-in fade-in zoom-in duration-300"></div>
                 )}
                 <i className={`fa-solid ${item.icon} text-xl mb-1 ${active ? 'scale-110' : ''}`}></i>
-                <span className={`text-[10px] font-bold tracking-wider uppercase ${active ? 'opacity-100' : 'opacity-60'}`}>{item.label}</span>
+                <span className={`text-[10px] font-bold tracking-wider uppercase ${active ? 'opacity-100' : 'opacity-60'}`}>
+                  {item.label}
+                </span>
               </button>
             );
           })}
         </div>
       </nav>
-            {/* 🔵 離線 / 同步狀態提示 */}
+
       <SyncStatusBar />
     </div>
   );
