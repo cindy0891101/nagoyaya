@@ -614,7 +614,7 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
         {tempMetadata && (
           <div className="space-y-6 overflow-x-hidden pb-4">
             <div className="px-1 pt-1">
-              <label className="text-[10px] font-bold text-earth-dark uppercase tracking-widest pl-1 block mb-2">搜尋目的地 (城市或地標)</label>
+              <label   className="text-[10px] font-bold uppercase tracking-widest pl-1 block mb-2"   style={{ color: 'var(--trip-text)' }} >   搜尋目的地 (城市或地標) </label>
               <div
                 className="p-1 rounded-full border-2 shadow-sm flex items-center gap-2"
                 style={{
@@ -653,19 +653,19 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
               {tempMetadata.forecast && tempMetadata.forecast.length > 0 && tempMetadata.isLive ? (
                 <div   className="p-6 rounded-4xl border-2 shadow-lg flex items-center justify-between"   style={{     backgroundColor: 'var(--trip-surface)',     borderColor: 'var(--trip-primary)',     color: 'var(--trip-text)',   }} >
                    <div className="flex flex-col">
-                      <span className="text-[9px] font-bold text-earth-dark uppercase tracking-widest block mb-1">搜尋結果</span>
+                      <span   className="text-[9px] font-bold uppercase tracking-widest block mb-1"   style={{ color: 'var(--trip-text)' }} >   搜尋結果 </span>
                       <p   className="text-lg font-bold leading-tight"   style={{ color: 'var(--trip-primary)' }} >   {tempMetadata.locationName} </p>
                       <div className="flex items-center gap-2 mt-2">
                          <span   className="text-2xl font-bold"   style={{ color: 'var(--trip-text)' }} >   {tempMetadata.forecast[4]?.temp ?? '--'}°C </span>
-                         <span className="text-[10px] text-earth-dark font-bold">體感 {tempMetadata.forecast[4]?.feelsLike ?? '--'}°</span>
+                         <span   className="text-[10px] font-bold"   style={{ color: 'var(--trip-text)' }} >   體感 {tempMetadata.forecast[4]?.feelsLike ?? '--'}° </span>
                       </div>
                    </div>
-                   <div className="w-16 h-16 bg-paper/10 rounded-full flex items-center justify-center shadow-inner border border-paper/20">
+                   <div   className="w-16 h-16 rounded-full flex items-center justify-center shadow-inner"   style={{     backgroundColor: 'var(--trip-background)',     border: '1px solid var(--trip-primary)',     color: 'var(--trip-text)'   }} >
                    </div>
                 </div>
               ) : (
                 <div   className="p-6 rounded-4xl border-2 shadow-inner text-center"   style={{     backgroundColor: 'var(--trip-background)',     borderColor: 'var(--trip-primary)',   }} >
-                   <p className="text-[10px] text-earth-dark font-bold opacity-60 italic">輸入地點並點擊放大鏡以查看預覽</p>
+                   <p   className="text-[10px] font-bold opacity-60 italic"   style={{ color: 'var(--trip-text)' }} >   輸入地點並點擊放大鏡以查看預覽 </p>
                 </div>
               )}
             </div>
@@ -688,15 +688,15 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
 
       <Modal isOpen={showTimeShiftModal} onClose={() => setShowTimeShiftModal(false)} title="批量調整時間">
         <div className="space-y-6 px-1 pb-4">
-          <p className="text-xs text-ink font-bold leading-relaxed">一次將本日所有行程提前或延後。</p>
-          <div className="flex items-center justify-center gap-4 bg-white p-6 rounded-[2rem] border-2 border-paper shadow-inner">
-             <button onClick={() => setShiftValue(Math.max(5, shiftValue - 5))} className="w-10 h-10 rounded-full bg-paper text-ink flex items-center justify-center"><i className="fa-solid fa-minus"></i></button>
-             <div className="text-center min-w-[100px]"><span className="text-4xl font-bold text-ink">{shiftValue}</span><span className="text-xs font-bold text-earth-dark block">分鐘</span></div>
+          <p   className="text-xs font-bold leading-relaxed"   style={{ color: 'var(--trip-text)' }} >   一次將本日所有行程提前或延後。 </p>
+          <div   className="flex items-center justify-center gap-4 p-6 rounded-[2rem] border-2 shadow-inner"   style={{     backgroundColor: 'var(--trip-surface)',     borderColor: 'var(--trip-primary)'   }} >
+             <button   onClick={() => setShiftValue(Math.max(5, shiftValue - 5))}   className="w-10 h-10 rounded-full flex items-center justify-center active:scale-90 transition-all"   style={{     backgroundColor: 'var(--trip-primary)',     color: '#FFFFFF'   }} >   <i className="fa-solid fa-minus"></i> </button>
+             <div className="text-center min-w-[100px]">   <span     className="text-4xl font-bold"     style={{ color: 'var(--trip-text)' }}   >     {shiftValue}   </span>   <span     className="text-xs font-bold block"     style={{ color: 'var(--trip-text)' }}   >     分鐘   </span> </div>
              <button onClick={() => setShiftValue(shiftValue + 5)} className="w-10 h-10 rounded-full bg-paper text-ink flex items-center justify-center"><i className="fa-solid fa-plus"></i></button>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <NordicButton onClick={() => handleTimeShift(-shiftValue)} variant="secondary" className="flex-col py-6"><i className="fa-solid fa-angles-left mb-1"></i><span>提前 {shiftValue}m</span></NordicButton>
-            <NordicButton onClick={() => handleTimeShift(shiftValue)} className="flex-col py-6 bg-stamp border-none"><i className="fa-solid fa-angles-right mb-1"></i><span>延後 {shiftValue}m</span></NordicButton>
+            <NordicButton   onClick={() => handleTimeShift(shiftValue)}   className="flex-col py-6 !bg-[var(--trip-primary)] !text-white !border-none" >   <i className="fa-solid fa-angles-right mb-1"></i>   <span>延後 {shiftValue}m</span> </NordicButton>
           </div>
         </div>
       </Modal>
