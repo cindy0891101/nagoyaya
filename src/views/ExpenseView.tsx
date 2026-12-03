@@ -985,8 +985,12 @@ const settlement: Settlement = {
                 </div>
               </div>
               <div className="text-right"><div className="text-2xl font-bold text-[var(--trip-text)]">{selectedExpense.currency} {selectedExpense.amount.toLocaleString()}</div></div>
-            </div>
-            style={{ backgroundColor: 'var(--trip-surface)' }}
+                        </div>
+
+            <div
+              className="p-6 rounded-[2.5rem] border border-black/5 shadow-sm space-y-4 flex-shrink-0"
+              style={{ backgroundColor: 'var(--trip-surface)' }}
+            >
               <div className="flex justify-between items-center border-b border-paper/10 pb-3">
                 <span className="text-[10px] font-bold text-earth-dark/60 uppercase tracking-widest">代墊付款人</span>
                 <div className="flex items-center gap-2"><span className="text-sm font-bold text-[var(--trip-text)]">{members.find(m => m.id === selectedExpense.payerId)?.name || '未知'}</span><img src={members.find(m => m.id === selectedExpense.payerId)?.avatar} className="w-8 h-8 rounded-full shadow-sm" alt="" /></div>
