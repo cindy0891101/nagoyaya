@@ -399,9 +399,20 @@ const App: React.FC = () => {
   // ======================================
   // 原本旅行功能畫面
   // ======================================
-  return (
-    <div className="min-h-screen max-w-lg mx-auto bg-cream overflow-x-hidden relative flex flex-col">
-      <div className="pt-[env(safe-area-inset-top)] flex-shrink-0" />
+return (
+  <div
+    className="min-h-screen max-w-lg mx-auto bg-cream overflow-x-hidden relative flex flex-col"
+    style={{
+      '--trip-background': currentTrip?.theme.background || '#E7DDD3',
+      '--trip-surface': currentTrip?.theme.surface || '#D2C2B2',
+      '--trip-primary': currentTrip?.theme.primary || '#577C8E',
+      '--trip-accent': currentTrip?.theme.accent || '#DC8670',
+      '--trip-text': currentTrip?.theme.text || '#2B2C2B',
+      '--trip-nav': currentTrip?.theme.nav || '#2B2C2B',
+      backgroundColor: currentTrip?.theme.background || '#E7DDD3',
+    } as React.CSSProperties}
+  >
+    <div className="pt-[env(safe-area-inset-top)] flex-shrink-0" />
 
       {/* 返回旅行目錄 */}
       <div className="px-4 pt-3 pb-1 flex items-center justify-between">
