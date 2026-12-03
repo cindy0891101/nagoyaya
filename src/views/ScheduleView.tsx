@@ -911,56 +911,56 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
           color: 'var(--trip-text)',
         }}
       /></div>
-            <div className="pt-2 space-y-3">
-              <NordicButton
-                      onClick={() => {
-                          const rawLink = editingItem.link?.trim();
-                        
-                          let formattedLink: string | undefined;
-                        
-                          if (rawLink) {
-                            formattedLink = rawLink.startsWith('http')
-                              ? rawLink
-                              : 'https://' + rawLink;
-                          }
-                        
-                          // 👇 完整安全版
-                          const updatedItem: any = {
-                            id: editingItem.id,
-                            time: editingItem.time,
-                            location: editingItem.location,
-                            category: editingItem.category,
-                          };
-                        
-                          if (editingItem.address) updatedItem.address = editingItem.address;
-                          if (formattedLink) updatedItem.link = formattedLink;
-                          if (editingItem.note) updatedItem.note = editingItem.note;
-                          if (editingItem.transportMode) updatedItem.transportMode = editingItem.transportMode;
-                          if (editingItem.travelMinutes !== undefined)
-                            updatedItem.travelMinutes = editingItem.travelMinutes;
-                        
-                          const next = { ...fullSchedule };
-                        
-                          Object.keys(next).forEach(d => {
-                            next[d].items = next[d].items.filter(i => i.id !== updatedItem.id);
-                          });
-                        
-                          next[selectedDate].items = [
-                            ...(next[selectedDate].items || []),
-                            updatedItem
-                          ].sort((a, b) => a.time.localeCompare(b.time));
-                        
-                          updateScheduleCloud(next);
-                          setShowEditModal(false);
-                        }}
-                      className="w-full py-5 font-bold"
-                      style={{
-                        backgroundColor: 'var(--trip-primary)',
-                        color: '#FFFFFF',
-                      }}
-                                          >
-                      儲存行程細節
-                    </NordicButton>
+      <div
+  className="pt-2 space-y-3 rounded-[2rem]"
+  style={{ backgroundColor: 'var(--trip-primary)' }}
+>
+  <NordicButton
+    onClick={() => {
+      const rawLink = editingItem.link?.trim();
+
+      let formattedLink: string | undefined;
+
+      if (rawLink) {
+        formattedLink = rawLink.startsWith('http')
+          ? rawLink
+          : 'https://' + rawLink;
+      }
+
+      // 完整安全版
+      const updatedItem: any = {
+        id: editingItem.id,
+        time: editingItem.time,
+        location: editingItem.location,
+        category: editingItem.category,
+      };
+
+      if (editingItem.address) updatedItem.address = editingItem.address;
+      if (formattedLink) updatedItem.link = formattedLink;
+      if (editingItem.note) updatedItem.note = editingItem.note;
+      if (editingItem.transportMode) updatedItem.transportMode = editingItem.transportMode;
+      if (editingItem.travelMinutes !== undefined)
+        updatedItem.travelMinutes = editingItem.travelMinutes;
+
+      const next = { ...fullSchedule };
+
+      Object.keys(next).forEach(d => {
+        next[d].items = next[d].items.filter(i => i.id !== updatedItem.id);
+      });
+
+      next[selectedDate].items = [
+        ...(next[selectedDate].items || []),
+        updatedItem
+      ].sort((a, b) => a.time.localeCompare(b.time));
+
+      updateScheduleCloud(next);
+      setShowEditModal(false);
+    }}
+    className="w-full py-5 font-bold !bg-transparent !text-white"
+  >
+    儲存行程細節
+  </NordicButton>
+</div>
               <button onClick={() => { updateScheduleCloud({ ...fullSchedule, [selectedDate]: { ...currentDayData!, items: (currentDayData!.items || []).filter(i => i.id !== editingItem.id) } }); setShowEditModal(false); }}
                 className="w-full py-3 font-bold text-xs uppercase hover:underline"
                 style={{ color: 'var(--trip-accent)' }}><i className="fa-solid fa-trash-can mr-2"></i> 刪除此項行程</button>
