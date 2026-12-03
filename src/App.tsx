@@ -548,9 +548,221 @@ return (
             確認驗證
           </NordicButton>
         </div>
-      </Modal>
+</Modal>
 
-      <nav className="fixed bottom-0 left-0 right-0 glass-nav z-50">
+{/* 旅行主題設定 Modal */}
+<Modal
+  isOpen={showThemeModal}
+  onClose={() => setShowThemeModal(false)}
+  title="旅行主題設定"
+>
+  {themeDraft && (
+    <div className="space-y-5 max-h-[70vh] overflow-y-auto">
+
+      {/* 預設配色 */}
+      <div>
+        <h3 className="text-sm font-bold text-ink mb-3">
+          <i className="fa-solid fa-palette mr-2"></i>
+          選擇預設配色
+        </h3>
+
+        <div className="grid grid-cols-2 gap-3">
+          {themePresets.map((preset) => (
+            <button
+              key={preset.name}
+              onClick={() => setThemeDraft({ ...preset.theme })}
+              className="p-3 rounded-2xl border-2 text-left transition-all active:scale-95"
+              style={{
+                backgroundColor: preset.theme.background,
+                borderColor: themeDraft.background === preset.theme.background &&
+                  themeDraft.surface === preset.theme.surface &&
+                  themeDraft.primary === preset.theme.primary
+                    ? preset.theme.primary
+                    : '#D2C2B2'
+              }}
+            >
+              <div className="flex gap-1 mb-2">
+                <div
+                  className="w-7 h-7 rounded-full"
+                  style={{ backgroundColor: preset.theme.background }}
+                />
+                <div
+                  className="w-7 h-7 rounded-full"
+                  style={{ backgroundColor: preset.theme.surface }}
+                />
+                <div
+                  className="w-7 h-7 rounded-full"
+                  style={{ backgroundColor: preset.theme.primary }}
+                />
+                <div
+                  className="w-7 h-7 rounded-full"
+                  style={{ backgroundColor: preset.theme.accent }}
+                />
+              </div>
+
+              <span
+                className="text-sm font-bold"
+                style={{ color: preset.theme.text }}
+              >
+                {preset.name}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* 即時預覽 */}
+      <div>
+        <h3 className="text-sm font-bold text-ink mb-3">
+          <i className="fa-solid fa-eye mr-2"></i>
+          即時預覽
+        </h3>
+
+        <div
+          className="rounded-2xl p-4 space-y-3"
+          style={{
+            backgroundColor: themeDraft.background,
+            color: themeDraft.text
+          }}
+        >
+          <div
+            className="rounded-xl p-4"
+            style={{ backgroundColor: themeDraft.surface }}
+          >
+            <div className="font-bold text-base mb-2">
+              {currentTrip?.name || '我的旅行'}
+            </div>
+
+            <div className="text-xs opacity-70 mb-3">
+              行程卡片預覽
+            </div>
+
+            <button
+              type="button"
+              className="w-full py-2 rounded-xl text-sm font-bold"
+              style={{
+                backgroundColor: themeDraft.primary,
+                color: '#FFFFFF'
+              }}
+            >
+              主要按鈕
+            </button>
+          </div>
+
+          <div
+            className="rounded-xl p-3 text-sm font-bold text-center"
+            style={{
+              backgroundColor: themeDraft.accent,
+              color: '#FFFFFF'
+            }}
+          >
+            輔助強調色
+          </div>
+
+          <div
+            className="rounded-xl p-3 text-center text-xs font-bold"
+            style={{
+              backgroundColor: themeDraft.nav,
+              color: '#FFFFFF'
+            }}
+          >
+            底部導覽列預覽
+          </div>
+        </div>
+      </div>
+
+      {/* 自訂顏色 */}
+      <div>
+        <h3 className="text-sm font-bold text-ink mb-3">
+          <i className="fa-solid fa-sliders mr-2"></i>
+          自訂顏色
+        </h3>
+
+        <div className="space-y-3">
+          {([
+            { key: 'background', label: '背景顏色' },
+            { key: 'surface', label: '卡片顏色' },
+            { key: 'primary', label: '主要按鈕顏色' },
+            { key: 'accent', label: '輔助強調顏色' },
+            { key: 'text', label: '文字顏色' },
+            { key: 'nav', label: '底部導覽列顏色' }
+          ] as const).map((field) => (
+            <div
+              key={field.key}
+              className="flex items-center gap-3 p-3 rounded-xl border border-paper bg-white"
+            >
+              <input
+                type="color"
+                value={
+                  /^#[0-9A-Fa-f]{6}$/.test(themeDraft[field.key])
+                    ? themeDraft[field.key]
+                    : '#FFFFFF'
+                }
+                onChange={(e) =>
+                  setThemeDraft({
+                    ...themeDraft,
+                    [field.key]: e.target.value.toUpperCase()
+                  })
+                }
+                className="w-11 h-11 rounded-lg border-0 cursor-pointer"
+              />
+
+              <div className="flex-1 min-w-0">
+                <label className="block text-xs font-bold text-ink mb-1">
+                  {field.label}
+                </label>
+
+                <input
+                  type="text"
+                  value={themeDraft[field.key]}
+                  onChange={(e) =>
+                    setThemeDraft({
+                      ...themeDraft,
+                      [field.key]: e.target.value.toUpperCase()
+                    })
+                  }
+                  placeholder="#FFFFFF"
+                  className="w-full text-sm font-mono font-bold text-ink bg-cream rounded-lg px-3 py-2 outline-none"
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <p className="text-[10px] text-steel mt-2">
+          可以使用色彩選擇器，或直接輸入 HEX 色碼，例如 #E7DDD3。
+        </p>
+      </div>
+
+      {/* 操作按鈕 */}
+      <div className="flex gap-3 pt-2">
+        <button
+          onClick={() => setThemeDraft({ ...themePresets[0].theme })}
+          className="flex-1 py-3 rounded-xl border-2 border-paper text-sm font-bold text-ink"
+        >
+          恢復預設
+        </button>
+
+        <button
+          onClick={handleSaveTheme}
+          disabled={
+            isSavingTheme ||
+            !Object.values(themeDraft).every(
+              (color) => /^#[0-9A-Fa-f]{6}$/.test(color)
+            )
+          }
+          className="flex-1 py-3 rounded-xl text-sm font-bold text-white disabled:opacity-40"
+          style={{ backgroundColor: 'var(--trip-primary)' }}
+        >
+          {isSavingTheme ? '儲存中...' : '儲存主題'}
+        </button>
+      </div>
+
+    </div>
+  )}
+</Modal>
+
+<nav className="fixed bottom-0 left-0 right-0 glass-nav z-50">
         <div className="max-w-lg mx-auto flex justify-around items-center h-20 px-4">
           {navItems.map((item) => {
             const active = activeTab === item.id;
