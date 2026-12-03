@@ -250,6 +250,7 @@ export const getTrips = async (): Promise<TripSummary[]> => {
   },
 };
 };
+  };
 // 建立新旅行
 export const createTrip = async (trip: {
   name: string;
