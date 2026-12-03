@@ -745,12 +745,12 @@ const settlement: Settlement = {
             {['4','5','6','+'].map(k => (
               <button key={k} onClick={() => isNaN(parseInt(k)) ? handleCalcOp(k) : handleCalcInput(k)} className={`h-14 rounded-2xl font-bold text-xl shadow-sm ${isNaN(parseInt(k)) ? 'bg-[var(--trip-primary)]/15 text-[var(--trip-primary)]' : 'bg-[var(--trip-surface)] text-[var(--trip-primary)] border border-[var(--trip-primary)]/20'}`}>{k}</button>
             ))}
-            <button onClick={() => handleCalcInput('1')} className="h-14 rounded-2xl bg-[var(--trip-surface)] text-[var(--trip-primary)] font-bold text-xl border border-paper/20 shadow-sm">1</button>
-            <button onClick={() => handleCalcInput('2')} className="h-14 rounded-2xl bg-[var(--trip-surface)] text-[var(--trip-primary)] font-bold text-xl border border-paper/20 shadow-sm">2</button>
-            <button onClick={() => handleCalcInput('3')} className="h-14 rounded-2xl bg-[var(--trip-surface)] text-[var(--trip-primary)] font-bold text-xl border border-paper/20 shadow-sm">3</button>
+            <button onClick={() => handleCalcInput('1')} className="h-14 rounded-2xl bg-[var(--trip-surface)] text-[var(--trip-primary)] font-bold text-xl border border-[var(--trip-primary)]/20 shadow-sm">1</button>
+            <button onClick={() => handleCalcInput('2')} className="h-14 rounded-2xl bg-[var(--trip-surface)] text-[var(--trip-primary)] font-bold text-xl border border-[var(--trip-primary)]/20 shadow-sm">2</button>
+            <button onClick={() => handleCalcInput('3')} className="h-14 rounded-2xl bg-[var(--trip-surface)] text-[var(--trip-primary)] font-bold text-xl border border-[var(--trip-primary)]/20 shadow-sm">3</button>
             <button onClick={handleCalcResult} className="h-14 rounded-2xl bg-[var(--trip-primary)]/80 text-white font-bold text-xl shadow-lg">=</button>
-            <button onClick={() => handleCalcInput('0')} className="h-14 rounded-2xl bg-[var(--trip-surface)] text-[var(--trip-primary)] font-bold text-xl border border-paper/20 shadow-sm">0</button>
-            <button onClick={() => handleCalcInput('.')} className="h-14 rounded-2xl bg-[var(--trip-surface)] text-[var(--trip-primary)] font-bold text-xl border border-paper/20 shadow-sm">.</button>
+            <button onClick={() => handleCalcInput('0')} className="h-14 rounded-2xl bg-[var(--trip-surface)] text-[var(--trip-primary)] font-bold text-xl border border-[var(--trip-primary)]/20 shadow-sm">0</button>
+            <button onClick={() => handleCalcInput('.')} className="h-14 rounded-2xl bg-[var(--trip-surface)] text-[var(--trip-primary)] font-bold text-xl border border-[var(--trip-primary)]/20 shadow-sm">.</button>
             <button onClick={() => setShowRateManager(true)} className="h-14 rounded-2xl bg-[var(--trip-surface)] text-[var(--trip-primary)] font-bold text-lg border border-[var(--trip-primary)]/20 shadow-sm"><i className="fa-solid fa-gear text-sm opacity-60"></i></button>
             <button onClick={() => setShowCalculator(false)} className="h-14 rounded-2xl bg-[var(--trip-primary)] text-white font-bold text-xl shadow-lg"><i className="fa-solid fa-check"></i></button>
           </div>
