@@ -711,7 +711,12 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
       <Modal isOpen={showEditModal} onClose={() => setShowEditModal(false)} title="行程細節設定">
         {editingItem && (
           <div className="space-y-6 px-1 pb-6 overflow-x-hidden">
-            <div className="space-y-2"><label className="text-[10px] font-bold text-earth-dark uppercase pl-1">項目名稱</label><input type="text" value={editingItem.location} onChange={(e) => setEditingItem({...editingItem, location: e.target.value})} className="w-full h-[56px] p-5 bg-white border-2 border-paper rounded-[2rem] font-bold text-ink shadow-sm" /></div>
+            <div className="space-y-2"><label className="text-[10px] font-bold text-earth-dark uppercase pl-1">項目名稱</label><input type="text" value={editingItem.location} onChange={(e) => setEditingItem({...editingItem, location: e.target.value})} className="w-full h-[56px] p-5 rounded-[2rem] font-bold shadow-sm outline-none"
+              style={{
+                backgroundColor: 'var(--trip-background)',
+                border: '2px solid var(--trip-primary)',
+                color: 'var(--trip-text)',
+              }} /></div>
             <div className="space-y-2">
               <label className="text-[10px] font-bold text-earth-dark uppercase pl-1">
                 地點地址 (Google Map)
@@ -722,7 +727,12 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
                 onChange={(e) =>
                   setEditingItem({ ...editingItem, address: e.target.value })
                 }
-                className="w-full h-[56px] p-5 bg-white border-2 border-paper rounded-[2rem] font-bold text-ink shadow-sm"
+               className="w-full h-[56px] p-5 rounded-[2rem] font-bold shadow-sm outline-none"
+                    style={{
+                      backgroundColor: 'var(--trip-background)',
+                      border: '2px solid var(--trip-primary)',
+                      color: 'var(--trip-text)',
+                    }}
                 placeholder="輸入詳細地址或地標..."
               />
             </div>
@@ -736,7 +746,12 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
                 onChange={(e) =>
                   setEditingItem({ ...editingItem, link: e.target.value })
                 }
-                className="w-full h-[56px] p-5 bg-white border-2 border-paper rounded-[2rem] font-bold text-ink shadow-sm"
+                className="w-full h-[56px] p-5 rounded-[2rem] font-bold shadow-sm outline-none"
+                  style={{
+                    backgroundColor: 'var(--trip-background)',
+                    border: '2px solid var(--trip-primary)',
+                    color: 'var(--trip-text)',
+                  }}
                 placeholder="https://example.com"
               />
             </div>
