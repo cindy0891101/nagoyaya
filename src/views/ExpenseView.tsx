@@ -740,10 +740,10 @@ const settlement: Settlement = {
             <button onClick={() => handleCalcOp('÷')} className="h-14 rounded-2xl bg-[var(--trip-primary)]/15 text-[var(--trip-primary)] font-bold text-xl shadow-sm">÷</button>
             <button onClick={() => handleCalcOp('×')} className="h-14 rounded-2xl bg-[var(--trip-primary)]/15 text-[var(--trip-primary)] font-bold text-xl shadow-sm">×</button>
             {['7','8','9','-'].map(k => (
-              <button key={k} onClick={() => isNaN(parseInt(k)) ? handleCalcOp(k) : handleCalcInput(k)} className={`h-14 rounded-2xl font-bold text-xl shadow-sm ${isNaN(parseInt(k)) ? 'bg-[var(--trip-primary)]/15 text-[var(--trip-primary)]' : 'bg-[var(--trip-surface)] text-[var(--trip-primary)] border border-paper/20'}`}>{k}</button>
+              <button key={k} onClick={() => isNaN(parseInt(k)) ? handleCalcOp(k) : handleCalcInput(k)} className={`h-14 rounded-2xl font-bold text-xl shadow-sm ${isNaN(parseInt(k)) ? 'bg-[var(--trip-primary)]/15 text-[var(--trip-primary)]' : 'bg-[var(--trip-surface)] text-[var(--trip-primary)] border border-[var(--trip-primary)]/20'}`}>{k}</button>
             ))}
             {['4','5','6','+'].map(k => (
-              <button key={k} onClick={() => isNaN(parseInt(k)) ? handleCalcOp(k) : handleCalcInput(k)} className={`h-14 rounded-2xl font-bold text-xl shadow-sm ${isNaN(parseInt(k)) ? 'bg-[var(--trip-primary)]/15 text-[var(--trip-primary)]' : 'bg-[var(--trip-surface)] text-[var(--trip-primary)] border border-paper/20'}`}>{k}</button>
+              <button key={k} onClick={() => isNaN(parseInt(k)) ? handleCalcOp(k) : handleCalcInput(k)} className={`h-14 rounded-2xl font-bold text-xl shadow-sm ${isNaN(parseInt(k)) ? 'bg-[var(--trip-primary)]/15 text-[var(--trip-primary)]' : 'bg-[var(--trip-surface)] text-[var(--trip-primary)] border border-[var(--trip-primary)]/20'}`}>{k}</button>
             ))}
             <button onClick={() => handleCalcInput('1')} className="h-14 rounded-2xl bg-[var(--trip-surface)] text-[var(--trip-primary)] font-bold text-xl border border-paper/20 shadow-sm">1</button>
             <button onClick={() => handleCalcInput('2')} className="h-14 rounded-2xl bg-[var(--trip-surface)] text-[var(--trip-primary)] font-bold text-xl border border-paper/20 shadow-sm">2</button>
@@ -768,7 +768,7 @@ const settlement: Settlement = {
           </div>
           <div className="space-y-2 max-h-[260px] overflow-y-auto no-scrollbar pr-1">
             {(Object.entries(currencyRates) as [string, number][]).map(([code, rate]) => (
-              <div key={code} className="bg-[var(--trip-surface)] p-3.5 rounded-2xl border border-paper/30 flex justify-between items-center shadow-sm">
+              <div key={code} className="bg-[var(--trip-surface)] p-3.5 rounded-2xl border border-[var(--trip-primary)]/20 flex justify-between items-center shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-paper/10 flex items-center justify-center font-bold text-[var(--trip-primary)] text-[11px]">{code}</div>
                   <div className="text-xs font-bold text-[var(--trip-primary)] tracking-tight">x {rate.toFixed(4)} TWD</div>
@@ -822,7 +822,7 @@ const settlement: Settlement = {
                 className="bg-[var(--trip-surface)] py-3.5 px-5 rounded-[2rem] border border-[var(--trip-primary)]/20 flex items-center justify-between active:scale-95 transition-all cursor-pointer shadow-sm"
               >
                 <div className="flex flex-col items-center gap-1 w-12">
-                  <img src={from?.avatar} className="w-9 h-9 rounded-full border border-[#E7DDD3]" alt="" />
+                  <img src={from?.avatar} className="w-9 h-9 rounded-full border border-[var(--trip-primary)]/20" alt="" />
                   <span className="text-[9px] font-bold text-earth-dark truncate w-full text-center">
                     {from?.name}
                   </span>
@@ -838,7 +838,7 @@ const settlement: Settlement = {
                   </div>
                 </div>
                 <div className="flex flex-col items-center gap-1 w-12">
-                  <img src={to?.avatar} className="w-9 h-9 rounded-full border border-[#E7DDD3]" alt="" />
+                  <img src={to?.avatar} className="w-9 h-9 rounded-full border border-[var(--trip-primary)]/20" alt="" />
                   <span className="text-[9px] font-bold text-earth-dark truncate w-full text-center">
                     {to?.name}
                   </span>
