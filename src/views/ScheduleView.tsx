@@ -990,7 +990,8 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
       });
       setShowEditModal(false);
     }}
-    className="w-full py-3 text-stamp font-bold text-xs uppercase hover:underline"
+    className="w-full py-3 font-bold text-xs uppercase hover:underline"
+      style={{ color: 'var(--trip-accent)' }}
   >
     <i className="fa-solid fa-trash-can mr-2"></i>
     刪除此項行程
