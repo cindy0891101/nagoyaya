@@ -146,8 +146,8 @@ const deleteBooking = async (id: string) => {
           </div>
 
           <div className="px-10 py-4 relative">
-            <div className="absolute left-[-12px] top-[-12px] w-6 h-6 rounded-full bg-cream shadow-inner border border-black/5"></div>
-            <div className="absolute right-[-12px] top-[-12px] w-6 h-6 rounded-full bg-cream shadow-inner border border-black/5"></div>
+            <div className="absolute left-[-12px] top-[-12px] w-6 h-6 rounded-full bg-[var(--trip-background)] shadow-inner border border-black/5"></div>
+            <div className="absolute right-[-12px] top-[-12px] w-6 h-6 rounded-full bg-[var(--trip-background)] shadow-inner border border-black/5"></div>
             <div className="flex justify-between items-center">
               <div className="text-left min-w-[80px]">
                 <div className="text-3xl font-bold text-[var(--trip-text)] tracking-tighter leading-none">{flight.details.from || '---'}</div>
@@ -241,7 +241,7 @@ const deleteBooking = async (id: string) => {
                   <div className="flex gap-2">
                     <button 
                       onClick={(e) => { e.stopPropagation(); setEditingBooking(ticket); setShowAddModal(true); }}
-                      className="w-7 h-7 rounded-full bg-slate/10 text-slate flex items-center justify-center hover:bg-slate/20 transition-all"
+                      className="w-7 h-7 rounded-full bg-[var(--trip-primary)]/10 text-[var(--trip-primary)] flex items-center justify-center hover:bg-[var(--trip-primary)]/20 transition-all"
                     >
                       <i className="fa-solid fa-pen text-[9px]"></i>
                     </button>
@@ -272,7 +272,7 @@ const deleteBooking = async (id: string) => {
                    <div className="flex-grow mx-3 flex flex-col items-center justify-center">
                       <div className="w-full flex items-center gap-1">
                          <div className="flex-grow h-px border-t border-dashed border-[var(--trip-primary)]/30"></div>
-                         <i className="fa-solid fa-chevron-right text-slate/30 text-[7px]"></i>
+                         <i className="fa-solid fa-chevron-right text-[var(--trip-text)]/30 text-[7px]"></i>
                          <div className="flex-grow h-px border-t border-dashed border-[var(--trip-primary)]/30"></div>
                       </div>
                    </div>
@@ -449,7 +449,7 @@ const deleteBooking = async (id: string) => {
           <button 
             key={id}
             onClick={() => { setActiveTab(id); setExpandedFlightId(null); setExpandedTicketId(null); }}
-            className={`px-7 py-3 rounded-full whitespace-nowrap text-[11px] font-bold transition-all uppercase tracking-widest ${activeTab === id ? 'bg-[var(--trip-primary)] text-white shadow-lg' : 'bg-white text-[var(--trip-text)] border-2 border-[var(--trip-primary)]'}`}
+            className={`px-7 py-3 rounded-full whitespace-nowrap text-[11px] font-bold transition-all uppercase tracking-widest ${activeTab === id ? 'bg-[var(--trip-primary)] text-white shadow-lg' : 'bg-[var(--trip-background)] text-[var(--trip-text)] border-2 border-[var(--trip-primary)]'}`}
           >
             {id === 'flight' ? '機票' : id === 'hotel' ? '飯店' : id === 'activity' ? '行程' : '交通票'}
           </button>
@@ -504,7 +504,7 @@ const deleteBooking = async (id: string) => {
                 type="text" 
                 value={editingBooking.title || ''}
                 onChange={(e) => setEditingBooking({ ...editingBooking, title: e.target.value })}
-                className="w-full h-[56px] p-4 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] outline-none shadow-sm"
+                className="w-full h-[56px] p-4 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] outline-none shadow-sm"
                 placeholder="輸入名稱 (如：新幹線、特急號)..."
               />
             </div>
@@ -517,7 +517,7 @@ const deleteBooking = async (id: string) => {
                     type="date" 
                     value={editingBooking.date || ''}
                     onChange={(e) => setEditingBooking({ ...editingBooking, date: e.target.value })}
-                    className="w-full h-[48px] p-4 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)]"
+                    className="w-full h-[48px] p-4 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)]"
                   />
                 </div>
                 <div className="space-y-1">
@@ -526,7 +526,7 @@ const deleteBooking = async (id: string) => {
                       type="time" 
                       value={editingBooking.details?.depTime || ''} 
                       onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, depTime: e.target.value}})} 
-                      className="w-full h-[48px] p-4 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)]" 
+                      className="w-full h-[48px] p-4 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)]" 
                     />
                 </div>
               </div>
@@ -538,7 +538,7 @@ const deleteBooking = async (id: string) => {
                     type="date" 
                     value={editingBooking.date || ''}
                     onChange={(e) => setEditingBooking({ ...editingBooking, date: e.target.value })}
-                    className="w-full h-[56px] p-4 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)]"
+                    className="w-full h-[56px] p-4 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)]"
                   />
                 </div>
                 <div className="space-y-1">
@@ -547,7 +547,7 @@ const deleteBooking = async (id: string) => {
                       type="time" 
                       value={editingBooking.details?.time || ''} 
                       onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, time: e.target.value}})} 
-                      className="w-full h-[56px] p-4 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)]" 
+                      className="w-full h-[56px] p-4 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)]" 
                     />
                 </div>
               </div>
@@ -558,7 +558,7 @@ const deleteBooking = async (id: string) => {
                   type="date" 
                   value={editingBooking.date || ''}
                   onChange={(e) => setEditingBooking({ ...editingBooking, date: e.target.value })}
-                  className="w-full h-[56px] p-4 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)]"
+                  className="w-full h-[56px] p-4 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)]"
                 />
               </div>
             )}
@@ -567,31 +567,31 @@ const deleteBooking = async (id: string) => {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                    <label className="text-[8px] font-bold text-[var(--trip-text)] uppercase pl-1">出發地</label>
-                   <input placeholder="TPE" value={editingBooking.details?.from || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, from: e.target.value.toUpperCase()}})} className="w-full h-[48px] p-3 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
+                   <input placeholder="TPE" value={editingBooking.details?.from || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, from: e.target.value.toUpperCase()}})} className="w-full h-[48px] p-3 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
                 </div>
                 <div className="space-y-1">
                    <label className="text-[8px] font-bold text-[var(--trip-text)] uppercase pl-1">目的地</label>
-                   <input placeholder="NRT" value={editingBooking.details?.to || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, to: e.target.value.toUpperCase()}})} className="w-full h-[48px] p-3 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
+                   <input placeholder="NRT" value={editingBooking.details?.to || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, to: e.target.value.toUpperCase()}})} className="w-full h-[48px] p-3 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
                 </div>
                 <div className="space-y-1">
                    <label className="text-[8px] font-bold text-[var(--trip-text)] uppercase pl-1">起飛</label>
-                   <input type="time" value={editingBooking.details?.depTime || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, depTime: e.target.value}})} className="w-full h-[48px] p-3 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
+                   <input type="time" value={editingBooking.details?.depTime || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, depTime: e.target.value}})} className="w-full h-[48px] p-3 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
                 </div>
                 <div className="space-y-1">
                    <label className="text-[8px] font-bold text-[var(--trip-text)] uppercase pl-1">抵達</label>
-                   <input type="time" value={editingBooking.details?.arrTime || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, arrTime: e.target.value}})} className="w-full h-[48px] p-3 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
+                   <input type="time" value={editingBooking.details?.arrTime || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, arrTime: e.target.value}})} className="w-full h-[48px] p-3 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
                 </div>
                 <div className="space-y-1">
                    <label className="text-[8px] font-bold text-[var(--trip-text)] uppercase pl-1">航班號</label>
-                   <input placeholder="JL802" value={editingBooking.details?.flightNo || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, flightNo: e.target.value.toUpperCase()}})} className="w-full h-[48px] p-3 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
+                   <input placeholder="JL802" value={editingBooking.details?.flightNo || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, flightNo: e.target.value.toUpperCase()}})} className="w-full h-[48px] p-3 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
                 </div>
                 <div className="space-y-1">
                    <label className="text-[8px] font-bold text-[var(--trip-text)] uppercase pl-1">艙等</label>
-                   <input placeholder="經濟" value={editingBooking.details?.cabinClass || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, cabinClass: e.target.value}})} className="w-full h-[48px] p-3 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
+                   <input placeholder="經濟" value={editingBooking.details?.cabinClass || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, cabinClass: e.target.value}})} className="w-full h-[48px] p-3 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
                 </div>
                 <div className="col-span-2 space-y-1">
                   <label className="text-[8px] font-bold text-[var(--trip-text)] uppercase pl-1">憑證連結 (網址 / PDF)</label>
-                  <input placeholder="https://..." value={editingBooking.details?.voucherUrl || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, voucherUrl: e.target.value}})} className="w-full h-[48px] p-3 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
+                  <input placeholder="https://..." value={editingBooking.details?.voucherUrl || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, voucherUrl: e.target.value}})} className="w-full h-[48px] p-3 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
                 </div>
               </div>
             )}
@@ -601,24 +601,24 @@ const deleteBooking = async (id: string) => {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
                     <label className="text-[8px] font-bold text-[var(--trip-text)] uppercase pl-1">入住時間</label>
-                    <input type="time" value={editingBooking.details?.checkIn || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, checkIn: e.target.value}})} className="w-full h-[48px] p-3 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
+                    <input type="time" value={editingBooking.details?.checkIn || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, checkIn: e.target.value}})} className="w-full h-[48px] p-3 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
                   </div>
                   <div className="space-y-1">
                     <label className="text-[8px] font-bold text-[var(--trip-text)] uppercase pl-1">退房時間</label>
-                    <input type="time" value={editingBooking.details?.checkOut || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, checkOut: e.target.value}})} className="w-full h-[48px] p-3 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
+                    <input type="time" value={editingBooking.details?.checkOut || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, checkOut: e.target.value}})} className="w-full h-[48px] p-3 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
                   </div>
                 </div>
                 <div className="space-y-1">
                   <label className="text-[8px] font-bold text-[var(--trip-text)] uppercase pl-1">飯店地址 (Google Map)</label>
-                  <input placeholder="輸入地址..." value={editingBooking.details?.address || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, address: e.target.value}})} className="w-full h-[48px] p-3 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
+                  <input placeholder="輸入地址..." value={editingBooking.details?.address || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, address: e.target.value}})} className="w-full h-[48px] p-3 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[8px] font-bold text-[var(--trip-text)] uppercase pl-1">憑證連結 (網址)</label>
-                  <input placeholder="https://..." value={editingBooking.details?.voucherUrl || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, voucherUrl: e.target.value}})} className="w-full h-[48px] p-3 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
+                  <input placeholder="https://..." value={editingBooking.details?.voucherUrl || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, voucherUrl: e.target.value}})} className="w-full h-[48px] p-3 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[8px] font-bold text-[var(--trip-text)] uppercase pl-1">飯店資訊 / 備註</label>
-                  <textarea placeholder="房型、聯絡電話等..." value={editingBooking.details?.info || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, info: e.target.value}})} className="w-full p-3 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm min-h-[80px]" />
+                  <textarea placeholder="房型、聯絡電話等..." value={editingBooking.details?.info || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, info: e.target.value}})} className="w-full p-3 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm min-h-[80px]" />
                 </div>
               </>
             )}
@@ -627,15 +627,15 @@ const deleteBooking = async (id: string) => {
               <>
                 <div className="space-y-1">
                   <label className="text-[8px] font-bold text-[var(--trip-text)] uppercase pl-1">集合/活動地點 (Google Map)</label>
-                  <input placeholder="輸入集合地點..." value={editingBooking.details?.address || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, address: e.target.value}})} className="w-full h-[48px] p-3 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
+                  <input placeholder="輸入集合地點..." value={editingBooking.details?.address || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, address: e.target.value}})} className="w-full h-[48px] p-3 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[8px] font-bold text-[var(--trip-text)] uppercase pl-1">憑證連結 (網址)</label>
-                  <input placeholder="https://..." value={editingBooking.details?.voucherUrl || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, voucherUrl: e.target.value}})} className="w-full h-[48px] p-3 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
+                  <input placeholder="https://..." value={editingBooking.details?.voucherUrl || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, voucherUrl: e.target.value}})} className="w-full h-[48px] p-3 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[8px] font-bold text-[var(--trip-text)] uppercase pl-1">行程細節 / 備註</label>
-                  <textarea placeholder="詳細行程資訊..." value={editingBooking.details?.info || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, info: e.target.value}})} className="w-full p-3 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm min-h-[80px]" />
+                  <textarea placeholder="詳細行程資訊..." value={editingBooking.details?.info || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, info: e.target.value}})} className="w-full p-3 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm min-h-[80px]" />
                 </div>
               </>
             )}
@@ -645,28 +645,28 @@ const deleteBooking = async (id: string) => {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
                     <label className="text-[8px] font-bold text-[var(--trip-text)] uppercase pl-1">出發站</label>
-                    <input placeholder="如：東京" value={editingBooking.details?.from || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, from: e.target.value}})} className="w-full h-[48px] p-3 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
+                    <input placeholder="如：東京" value={editingBooking.details?.from || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, from: e.target.value}})} className="w-full h-[48px] p-3 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
                   </div>
                   <div className="space-y-1">
                     <label className="text-[8px] font-bold text-[var(--trip-text)] uppercase pl-1">抵達站</label>
-                    <input placeholder="如：京都" value={editingBooking.details?.to || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, to: e.target.value}})} className="w-full h-[48px] p-3 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
+                    <input placeholder="如：京都" value={editingBooking.details?.to || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, to: e.target.value}})} className="w-full h-[48px] p-3 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
                   </div>
                   <div className="space-y-1">
                     <label className="text-[8px] font-bold text-[var(--trip-text)] uppercase pl-1">抵達時間</label>
-                    <input type="time" value={editingBooking.details?.arrTime || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, arrTime: e.target.value}})} className="w-full h-[48px] p-3 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
+                    <input type="time" value={editingBooking.details?.arrTime || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, arrTime: e.target.value}})} className="w-full h-[48px] p-3 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
                   </div>
                   <div className="space-y-1">
                     <label className="text-[8px] font-bold text-[var(--trip-text)] uppercase pl-1">車次 / 座位</label>
-                    <input placeholder="如：2車12A" value={editingBooking.details?.seat || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, seat: e.target.value}})} className="w-full h-[48px] p-3 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
+                    <input placeholder="如：2車12A" value={editingBooking.details?.seat || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, seat: e.target.value}})} className="w-full h-[48px] p-3 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
                   </div>
                 </div>
                 <div className="space-y-1">
                   <label className="text-[8px] font-bold text-[var(--trip-text)] uppercase pl-1">憑證連結 (網址)</label>
-                  <input placeholder="https://..." value={editingBooking.details?.voucherUrl || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, voucherUrl: e.target.value}})} className="w-full h-[48px] p-3 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
+                  <input placeholder="https://..." value={editingBooking.details?.voucherUrl || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, voucherUrl: e.target.value}})} className="w-full h-[48px] p-3 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm" />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[8px] font-bold text-[var(--trip-text)] uppercase pl-1">乘車備註 / 詳細資訊</label>
-                  <textarea placeholder="轉乘資訊、乘車提醒等..." value={editingBooking.details?.info || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, info: e.target.value}})} className="w-full p-3 bg-white border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm min-h-[80px]" />
+                  <textarea placeholder="轉乘資訊、乘車提醒等..." value={editingBooking.details?.info || ''} onChange={(e) => setEditingBooking({...editingBooking, details: {...editingBooking.details, info: e.target.value}})} className="w-full p-3 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-sm min-h-[80px]" />
                 </div>
               </>
             )}
@@ -676,14 +676,14 @@ const deleteBooking = async (id: string) => {
                 <label className="text-[9px] font-bold text-[var(--trip-text)] uppercase tracking-widest pl-1">照片上傳</label>
                 <div 
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full h-24 bg-white border-2 border-dashed border-[var(--trip-primary)] rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:bg-slate/10 transition-all overflow-hidden shadow-inner"
+                  className="w-full h-24 border-2 border-dashed border-[var(--trip-primary)] rounded-2xl flex flex-col items-center justify-center cursor-pointer transition-all overflow-hidden shadow-inner" style={{ backgroundColor: 'var(--trip-background)' }}
                 >
                   {editingBooking.details?.image ? (
                     <img src={editingBooking.details.image} className="w-full h-full object-cover" alt="Preview" />
                   ) : (
                     <>
-                      <i className="fa-solid fa-camera text-xl text-slate mb-1"></i>
-                      <span className="text-[8px] font-bold text-slate uppercase tracking-widest">點擊上傳</span>
+                      <i className="fa-solid fa-camera text-xl text-[var(--trip-primary)] mb-1"></i>
+                      <span className="text-[8px] font-bold text-[var(--trip-primary)] uppercase tracking-widest">點擊上傳</span>
                     </>
                   )}
                 </div>
