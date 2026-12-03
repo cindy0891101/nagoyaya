@@ -692,7 +692,7 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
           <div   className="flex items-center justify-center gap-4 p-6 rounded-[2rem] border-2 shadow-inner"   style={{     backgroundColor: 'var(--trip-surface)',     borderColor: 'var(--trip-primary)'   }} >
              <button   onClick={() => setShiftValue(Math.max(5, shiftValue - 5))}   className="w-10 h-10 rounded-full flex items-center justify-center active:scale-90 transition-all"   style={{     backgroundColor: 'var(--trip-primary)',     color: '#FFFFFF'   }} >   <i className="fa-solid fa-minus"></i> </button>
              <div className="text-center min-w-[100px]">   <span     className="text-4xl font-bold"     style={{ color: 'var(--trip-text)' }}   >     {shiftValue}   </span>   <span     className="text-xs font-bold block"     style={{ color: 'var(--trip-text)' }}   >     分鐘   </span> </div>
-             <button onClick={() => setShiftValue(shiftValue + 5)} className="w-10 h-10 rounded-full bg-paper text-ink flex items-center justify-center"><i className="fa-solid fa-plus"></i></button>
+             <button   onClick={() => setShiftValue(shiftValue + 5)}   className="w-10 h-10 rounded-full flex items-center justify-center active:scale-90 transition-all"   style={{     backgroundColor: 'var(--trip-primary)',     color: '#FFFFFF'   }} >   <i className="fa-solid fa-plus"></i> </button>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <NordicButton onClick={() => handleTimeShift(-shiftValue)} variant="secondary" className="flex-col py-6"><i className="fa-solid fa-angles-left mb-1"></i><span>提前 {shiftValue}m</span></NordicButton>
@@ -705,10 +705,10 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
         <div className="space-y-4 overflow-x-hidden">
           <div className="space-y-3 max-h-[55vh] overflow-y-auto no-scrollbar pr-1 pb-2">
             {dates.map(date => (
-              <div key={date} className="bg-white p-4 rounded-[2rem] border-2 border-paper flex items-center justify-between shadow-sm hover:border-harbor/50 transition-all">
+              <div   key={date}   className="p-4 rounded-[2rem] border-2 flex items-center justify-between shadow-sm transition-all"   style={{     backgroundColor: 'var(--trip-surface)',     borderColor: 'var(--trip-primary)',     color: 'var(--trip-text)'   }} >
                 {dateToEdit === date ? (
                   <div className="flex gap-2 w-full items-center min-w-0">
-                    <input type="date" value={dateRenameInput} onChange={(e) => setDateRenameInput(e.target.value)} className="w-full h-[56px] p-3 bg-cream border-2 border-paper rounded-2xl font-bold text-ink text-xs outline-none" />
+                    <input   type="date"   value={dateRenameInput}   onChange={(e) => setDateRenameInput(e.target.value)}   className="w-full h-[56px] p-3 rounded-2xl border-2 font-bold text-xs outline-none"   style={{     backgroundColor: 'var(--trip-background)',     borderColor: 'var(--trip-primary)',     color: 'var(--trip-text)'   }} />
                     <button 
                       onClick={() => { 
                         if (!dateRenameInput) { setDateToEdit(null); return; }
@@ -724,13 +724,14 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
                         updateScheduleCloud(next); 
                         setDateToEdit(null); 
                       }} 
-                      className="w-11 h-11 bg-ink text-white rounded-2xl flex items-center justify-center shadow-md active:scale-90"
+                      className="w-11 h-11 rounded-2xl flex items-center justify-center shadow-md active:scale-90" style={{   backgroundColor: 'var(--trip-primary)',   color: '#FFFFFF' }}
                     >
                       <i className="fa-solid fa-check text-sm"></i>
                     </button>
                   </div>
                 ) : (
-                  <><div className="flex flex-col pl-2"><span className="text-base font-bold text-ink tracking-tight">{date}</span><span className="text-[10px] text-earth-dark font-bold uppercase mt-0.5 opacity-70">{(fullSchedule[date]?.items?.length || 0)} 項目</span></div><div className="flex gap-2"><button onClick={() => { setDateToEdit(date); setDateRenameInput(date); }} className="w-11 h-11 rounded-xl bg-paper/40 text-ink flex items-center justify-center shadow-sm"><i className="fa-solid fa-pen text-xs"></i></button><button onClick={() => { if (dates.length > 1) { const next = { ...fullSchedule }; delete next[date]; updateScheduleCloud(next); } }} className="w-11 h-11 rounded-xl bg-stamp/10 text-stamp flex items-center justify-center shadow-sm"><i className="fa-solid fa-trash-can text-xs"></i></button></div></>
+                  <><div className="flex flex-col pl-2"><span className="text-base font-bold tracking-tight" style={{ color: 'var(--trip-text)' }}>{date}</span><span className="text-[10px] font-bold uppercase mt-0.5 opacity-70" style={{ color: 'var(--trip-text)' }}>{(fullSchedule[date]?.items?.length || 0)} 項目</span></div><div className="flex gap-2"><button onClick={() => { setDateToEdit(date); setDateRenameInput(date); }} 
+                  className="w-11 h-11 rounded-xl flex items-center justify-center shadow-sm" style={{   backgroundColor: 'var(--trip-background)',   color: 'var(--trip-text)' }}><i className="fa-solid fa-pen text-xs"></i></button><button onClick={() => { if (dates.length > 1) { const next = { ...fullSchedule }; delete next[date]; updateScheduleCloud(next); } }} className="w-11 h-11 rounded-xl flex items-center justify-center shadow-sm" style={{   backgroundColor: 'var(--trip-background)',   color: 'var(--trip-accent)' }}><i className="fa-solid fa-trash-can text-xs"></i></button></div></>
                 )}
               </div>
             ))}
@@ -741,8 +742,8 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
 
       <Modal isOpen={showDateModal} onClose={() => setShowDateModal(false)} title="新增日期">
         <div className="space-y-4 overflow-x-hidden px-1 pb-4">
-          <input type="date" value={newDateInput} onChange={(e) => setNewDateInput(e.target.value)} className="w-full h-[56px] p-6 bg-white border-2 border-paper rounded-[2rem] font-bold text-ink text-center" />
-          <NordicButton onClick={() => { if (!newDateInput || fullSchedule[newDateInput]) return; updateScheduleCloud({...fullSchedule, [newDateInput]: { items: [], metadata: { locationName: '新目的地', forecast: MOCK_WEATHER.map(w => ({ ...w, feelsLike: w.temp - 2 })), isLive: false } } }); setSelectedDate(newDateInput); setShowDateModal(false); setNewDateInput(''); }} className="w-full py-5 bg-stamp text-white text-sm font-bold uppercase tracking-widest">確定新增日期</NordicButton>
+          <input   type="date"   value={newDateInput}   onChange={(e) => setNewDateInput(e.target.value)}   className="w-full h-[56px] p-6 border-2 rounded-[2rem] font-bold text-center"   style={{     backgroundColor: 'var(--trip-background)',     borderColor: 'var(--trip-primary)',     color: 'var(--trip-text)'   }} />
+          <NordicButton onClick={() => { if (!newDateInput || fullSchedule[newDateInput]) return; updateScheduleCloud({...fullSchedule, [newDateInput]: { items: [], metadata: { locationName: '新目的地', forecast: MOCK_WEATHER.map(w => ({ ...w, feelsLike: w.temp - 2 })), isLive: false } } }); setSelectedDate(newDateInput); setShowDateModal(false); setNewDateInput(''); }} className="w-full py-5 !bg-[var(--trip-primary)] !text-white text-sm font-bold uppercase tracking-widest">確定新增日期</NordicButton>
         </div>
       </Modal>
 
