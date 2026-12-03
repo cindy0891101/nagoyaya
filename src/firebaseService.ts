@@ -34,7 +34,20 @@ const firebaseConfig = {
   measurementId: "G-48QXT2NBKY"
 };
 
-const DEFAULT_TRIP_ID = 'trip_2025_nordic_master';
+// 預設旅行：保留原本的北歐旅行資料
+let currentTripId = 'trip_2025_nordic_master';
+
+// 設定目前使用的旅行
+export const setCurrentTripId = (tripId: string) => {
+  if (!tripId || !tripId.trim()) {
+    throw new Error('Trip ID cannot be empty');
+  }
+
+  currentTripId = tripId;
+};
+
+// 取得目前使用的旅行 ID
+export const getCurrentTripId = () => currentTripId;
 
 const app = initializeApp(firebaseConfig);
 
@@ -56,8 +69,11 @@ export async function uploadMemberAvatar(
   file: File,
   currentMembers: Member[]
 ) {
+  // 先記錄目前旅行，避免上傳過程中切換旅行造成資料寫錯
+  const tripId = currentTripId;
+
   await ensureAuthReady();
-  // 🔥 新增：壓縮 + 轉 JPEG
+
   const safeFile = await compressImage(file);
 
   console.log('Uploading avatar:', {
@@ -68,7 +84,7 @@ export async function uploadMemberAvatar(
 
   const avatarRef = ref(
     storage,
-    `avatars/${memberId}_${Date.now()}.jpg` // 🔥 避免快取
+    `trips/${tripId}/avatars/${memberId}_${Date.now()}.jpg`
   );
 
   await uploadBytes(avatarRef, safeFile);
@@ -80,7 +96,7 @@ export async function uploadMemberAvatar(
   );
 
   await updateDoc(
-    doc(db, 'trips', DEFAULT_TRIP_ID),
+    doc(db, 'trips', tripId),
     { members: updatedMembers }
   );
 
@@ -97,14 +113,18 @@ export const dbService = {
     }),
 
   subscribeField: (field: string, cb: (data: any) => void) => {
-    const ref = doc(db, 'trips', DEFAULT_TRIP_ID);
+    const tripId = currentTripId;
+    const ref = doc(db, 'trips', tripId);
+
     return onSnapshot(ref, (snap) => {
       cb(snap.exists() ? snap.data()[field] : undefined);
     });
   },
 
   updateField: async (field: string, value: any) => {
-    const ref = doc(db, 'trips', DEFAULT_TRIP_ID);
+    const tripId = currentTripId;
+    const ref = doc(db, 'trips', tripId);
+
     try {
       await updateDoc(ref, { [field]: value });
     } catch {
@@ -114,10 +134,12 @@ export const dbService = {
 };
 export const bookingsService = {
   subscribe: (cb: (data: any[]) => void) => {
+    const tripId = currentTripId;
+
     const colRef = collection(
       db,
       'trips',
-      DEFAULT_TRIP_ID,
+      tripId,
       'bookings'
     );
 
@@ -126,15 +148,18 @@ export const bookingsService = {
         id: d.id,
         ...d.data(),
       }));
+
       cb(list);
     });
   },
 
   add: async (booking: any) => {
+    const tripId = currentTripId;
+
     const colRef = collection(
       db,
       'trips',
-      DEFAULT_TRIP_ID,
+      tripId,
       'bookings'
     );
 
@@ -142,10 +167,12 @@ export const bookingsService = {
   },
 
   update: async (id: string, booking: any) => {
+    const tripId = currentTripId;
+
     const docRef = doc(
       db,
       'trips',
-      DEFAULT_TRIP_ID,
+      tripId,
       'bookings',
       id
     );
@@ -154,10 +181,12 @@ export const bookingsService = {
   },
 
   delete: async (id: string) => {
+    const tripId = currentTripId;
+
     const docRef = doc(
       db,
       'trips',
-      DEFAULT_TRIP_ID,
+      tripId,
       'bookings',
       id
     );
