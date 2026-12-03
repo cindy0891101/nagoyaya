@@ -832,9 +832,15 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
                             })
                           }
                           placeholder="0"
-                          className="w-full h-[56px] p-5 pr-10 bg-white border-2 border-paper rounded-[2rem] font-bold text-ink shadow-sm text-center"
-                        />
-                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-earth-dark opacity-60">
+                          className="w-full h-[56px] p-5 pr-10 rounded-[2rem] font-bold shadow-sm text-center outline-none"
+                          style={{
+                            backgroundColor: 'var(--trip-background)',
+                            border: '2px solid var(--trip-primary)',
+                            color: 'var(--trip-text)',
+                          }}
+                          />
+                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold opacity-60"
+                        style={{ color: 'var(--trip-text)' }}>
                           小時
                         </span>
                       </div>
@@ -856,7 +862,8 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
                           placeholder="0"
                           className="w-full h-[56px] p-5 pr-10 bg-white border-2 border-paper rounded-[2rem] font-bold text-ink shadow-sm text-center"
                         />
-                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-earth-dark opacity-60">
+                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold opacity-60"
+                        style={{ color: 'var(--trip-text)' }}>
                           分
                         </span>
                       </div>
@@ -894,7 +901,16 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
                 })}
               </div>
             </div>
-            <div className="space-y-2"><label className="text-[10px] font-bold text-earth-dark uppercase pl-1">行程備註細節</label><textarea value={editingItem.note} onChange={(e) => setEditingItem({...editingItem, note: e.target.value})} className="w-full p-5 bg-white border-2 border-paper rounded-[2rem] text-sm text-ink min-h-[100px] shadow-sm" /></div>
+                  <div className="space-y-2"><label className="text-[10px] font-bold text-earth-dark uppercase pl-1">行程備註細節</label><textarea
+        value={editingItem.note}
+        onChange={(e) => setEditingItem({...editingItem, note: e.target.value})}
+        className="w-full p-5 rounded-[2rem] text-sm min-h-[100px] shadow-sm outline-none"
+        style={{
+          backgroundColor: 'var(--trip-background)',
+          border: '2px solid var(--trip-primary)',
+          color: 'var(--trip-text)',
+        }}
+      /></div>
             <div className="pt-2 space-y-3">
               <NordicButton
                       onClick={() => {
@@ -937,11 +953,17 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
                           updateScheduleCloud(next);
                           setShowEditModal(false);
                         }}
-                      className="w-full py-5 bg-ink text-white font-bold"
-                    >
+                      className="w-full py-5 font-bold"
+                      style={{
+                        backgroundColor: 'var(--trip-primary)',
+                        color: '#FFFFFF',
+                      }}
+                                          >
                       儲存行程細節
                     </NordicButton>
-              <button onClick={() => { updateScheduleCloud({ ...fullSchedule, [selectedDate]: { ...currentDayData!, items: (currentDayData!.items || []).filter(i => i.id !== editingItem.id) } }); setShowEditModal(false); }} className="w-full py-3 text-stamp font-bold text-xs uppercase hover:underline"><i className="fa-solid fa-trash-can mr-2"></i> 刪除此項行程</button>
+              <button onClick={() => { updateScheduleCloud({ ...fullSchedule, [selectedDate]: { ...currentDayData!, items: (currentDayData!.items || []).filter(i => i.id !== editingItem.id) } }); setShowEditModal(false); }}
+                className="w-full py-3 font-bold text-xs uppercase hover:underline"
+                style={{ color: 'var(--trip-accent)' }}><i className="fa-solid fa-trash-can mr-2"></i> 刪除此項行程</button>
             </div>
           </div>
         )}
