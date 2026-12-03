@@ -123,8 +123,8 @@ const deleteBooking = async (id: string) => {
           opacity: opacity,
         }}
       >
-        <div className={`rounded-[2rem] overflow-hidden shadow-xl relative border border-black/5 transition-all duration-500 bg-white`}>
-          <div className="bg-[#1A2F2B] px-8 py-3 text-white">
+        <div   className="rounded-[2rem] overflow-hidden shadow-xl relative border border-black/5 transition-all duration-500"   style={{ backgroundColor: 'var(--trip-surface)' }} >
+          <div   className="px-8 py-3 text-white"   style={{ backgroundColor: 'var(--trip-primary)' }} >
             <div className="flex justify-between items-center">
               <div className="flex flex-col">
                 <div className="text-[8px] font-bold tracking-[0.3em] opacity-50 uppercase">BOARDING PASS</div>
@@ -326,7 +326,7 @@ const deleteBooking = async (id: string) => {
     const dateLabel = booking.type === 'hotel' ? 'CHECK-IN' : 'DATE';
 
     return (
-      <div key={booking.id} className="bg-white rounded-[2rem] overflow-hidden shadow-lg mb-6 border border-paper/20 animate-in fade-in slide-in-from-bottom-2 flex flex-col">
+      <div   key={booking.id}   className="rounded-[2rem] overflow-hidden shadow-lg mb-6 border border-black/5 animate-in fade-in slide-in-from-bottom-2 flex flex-col"   style={{ backgroundColor: 'var(--trip-surface)' }} >
         <div className="h-36 relative overflow-hidden group">
           <img 
             src={booking.details.image || "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&q=80&w=800"} 
@@ -433,7 +433,7 @@ const deleteBooking = async (id: string) => {
               setEditingBooking({ details: {}, date: new Date().toISOString().split('T')[0] });
               setShowAddModal(true);
             }}
-            className="w-12 h-12 bg-stamp text-white rounded-[1.5rem] shadow-lg flex items-center justify-center text-xl active:scale-90 transition-all border-2 border-white"
+            className="w-12 h-12 text-white rounded-[1.5rem] shadow-lg flex items-center justify-center text-xl active:scale-90 transition-all border-2 border-white" style={{ backgroundColor: 'var(--trip-accent)' }}
           >
             <i className="fa-solid fa-plus"></i>
           </button>
