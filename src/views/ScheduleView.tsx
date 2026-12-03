@@ -467,7 +467,7 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
                 }}
               >
               <div className="flex-grow space-y-1 pl-2">  
-              <div className="text-sm font-bold text-earth-dark tracking-wide">{item.time}</div>
+              <div   className="text-sm font-bold tracking-wide"   style={{ color: 'var(--trip-text)' }} >   {item.time} </div>
                 <div className="flex items-start justify-between gap-3">
               <h4
                 className="text-xl font-bold leading-tight"
@@ -481,13 +481,17 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="group relative flex items-center
-                             bg-paper/40 backdrop-blur-sm
-                             border border-paper/60
-                             rounded-full
-                             px-2 py-1
-                             transition-all duration-300
-                             hover:bg-white hover:border-paper"
+                 className="group relative flex items-center
+                  backdrop-blur-sm
+                  rounded-full
+                  px-2 py-1
+                  transition-all duration-300
+                  hover:opacity-80"
+                  style={{
+                    backgroundColor: 'var(--trip-background)',
+                    border: '1px solid var(--trip-primary)',
+                    color: 'var(--trip-text)'
+                  }}
                 >
                   {(() => {
                     try {
@@ -505,7 +509,7 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
             
                           {/* domain（滑出效果） */}
                           <span
-                            className="ml-2 text-[11px] font-semibold text-ink
+                            className="ml-2 text-[11px] font-semibold
                                        max-w-0 overflow-hidden
                                        group-hover:max-w-[140px]
                                        opacity-0 group-hover:opacity-100
@@ -526,7 +530,7 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
                       );
                     } catch {
                       return (
-                        <i className="fa-solid fa-link text-[10px] text-earth-dark"></i>
+                        <i className="fa-solid fa-link text-[10px]" style={{ color: 'var(--trip-text)' }}></i>
                       );
                     }
                   })()}
@@ -538,7 +542,7 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
                     style={{ color: 'var(--trip-primary)' }} >
                    <i className="fa-solid fa-location-dot"></i><span className="truncate max-w-[150px]">{item.address}</span> </div>)}
                {item.transportMode && item.travelMinutes !== undefined && (
-                <div className="mt-1 flex items-center gap-2 text-[11px] font-bold text-earth-dark opacity-80">
+                <div   className="mt-1 flex items-center gap-2 text-[11px] font-bold opacity-80"   style={{ color: 'var(--trip-text)' }} >
                   <span className="text-base leading-none">
                     {item.transportMode === 'walk' && '🚶'}
                     {item.transportMode === 'drive' && '🚗'}
@@ -561,12 +565,12 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
                   </span>
                 </div>
               )}
-            {item.note && <p className="text-xs text-earth-dark font-normal mt-2 italic">{item.note}</p>}
+            {item.note && (   <p     className="text-xs font-normal mt-2 italic"     style={{ color: 'var(--trip-text)' }}   >     {item.note}   </p> )}
               </div>
               {isEditMode && (
                 <button 
                   onClick={(e) => { e.stopPropagation(); updateScheduleCloud({ ...fullSchedule, [selectedDate]: { ...currentDayData!, items: currentDayData!.items.filter(i => i.id !== item.id) } }); }}
-                  className="w-10 h-10 rounded-full bg-stamp/10 text-stamp flex items-center justify-center active:scale-90 transition-all"
+                  className="w-10 h-10 rounded-full flex items-center justify-center active:scale-90 transition-all" style={{   backgroundColor: 'var(--trip-background)',   color: 'var(--trip-accent)' }}
                 >
                  <FontAwesomeIcon icon={FA.faTrashCan} className="text-sm" />
                 </button>
@@ -574,13 +578,34 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
             </div>
           </div>
         )) : (
-          <div className="py-20 text-center text-earth-dark/40 italic text-xs font-bold tracking-widest uppercase border-2 border-dashed border-paper/20 rounded-[3rem]">
+          <div   className="py-20 text-center italic text-xs font-bold tracking-widest uppercase border-2 border-dashed rounded-[3rem]"   style={{     color: 'var(--trip-text)',     borderColor: 'var(--trip-primary)',     opacity: 0.4   }} >
             {dates.length === 0 ? "請先點擊上方 + 號新增旅遊日期" : "本日尚無計畫"}
           </div>
         )}
         {isEditMode && selectedDate && (
           <div className="px-1">
-            <button onClick={() => { setEditingItem({ id: Date.now().toString(), time: '12:00', location: '',address: '', category: 'Attraction', note: '' }); setShowEditModal(true); }} className="w-full h-16 border-2 border-dashed border-paper rounded-[2rem] bg-white/40 flex items-center justify-center gap-2 text-ink font-bold active:scale-95 transition-all mt-4 text-xs shadow-md hover:bg-white hover:border-paper"><i className="fa-solid fa-plus-circle"></i> 新增行程項目</button>
+            <button
+  onClick={() => {
+    setEditingItem({
+      id: Date.now().toString(),
+      time: '12:00',
+      location: '',
+      address: '',
+      category: 'Attraction',
+      note: ''
+    });
+    setShowEditModal(true);
+  }}
+  className="w-full h-16 border-2 border-dashed rounded-[2rem] flex items-center justify-center gap-2 font-bold active:scale-95 transition-all mt-4 text-xs shadow-md hover:opacity-80"
+  style={{
+    borderColor: 'var(--trip-primary)',
+    backgroundColor: 'var(--trip-surface)',
+    color: 'var(--trip-text)'
+  }}
+>
+  <i className="fa-solid fa-plus-circle"></i>
+  新增行程項目
+</button>
           </div>
         )}
       </div>
