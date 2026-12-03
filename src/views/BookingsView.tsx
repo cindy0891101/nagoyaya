@@ -157,7 +157,7 @@ const deleteBooking = async (id: string) => {
               <div className="flex-grow flex flex-col items-center justify-center px-6 pt-1">
                 <div className="text-[9px] text-[var(--trip-text)]/20 font-bold mb-2 tracking-widest uppercase">FLIGHT</div>
                 <div className="w-full border-t border-dashed border-[var(--trip-primary)]/20 relative flex items-center justify-center">
-                  <i className="fa-solid fa-plane text-paper/60 text-base bg-white px-2 -rotate-45 absolute top-[-9px]"></i>
+                  <i className="fa-solid fa-plane text-white/80 text-base bg-[var(--trip-primary)] px-2 -rotate-45 absolute top-[-9px]"></i>
                   {flight.details.voucherUrl && (
                     <a 
                       href={flight.details.voucherUrl} 
@@ -305,7 +305,7 @@ const deleteBooking = async (id: string) => {
                         target="_blank" 
                         rel="noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className="text-[9px] font-bold text-[var(--trip-primary)] border border-harbor/20 px-4 py-2 rounded-full hover:bg-[var(--trip-primary)] hover:text-white transition-all inline-flex items-center gap-2 shadow-sm"
+                        className="text-[9px] font-bold text-[var(--trip-primary)] border border-[var(--trip-primary)]/20 px-4 py-2 rounded-full hover:bg-[var(--trip-primary)] hover:text-white transition-all inline-flex items-center gap-2 shadow-sm"
                       >
                         <i className="fa-solid fa-file-invoice"></i>
                         查看車票憑證
@@ -364,7 +364,7 @@ const deleteBooking = async (id: string) => {
                   className="flex items-center gap-1.5 text-[var(--trip-text)]/50 text-[11px] font-bold cursor-pointer hover:text-[var(--trip-primary)] transition-colors"
                 >
                   <i className="fa-solid fa-location-dot text-[9px]"></i>
-                  <span className="truncate border-b border-transparent hover:border-harbor/30">{booking.details.address}</span>
+                  <span className="truncate border-b border-transparent hover:border-[var(--trip-primary)]/30">{booking.details.address}</span>
                 </div>
               )}
             </div>
@@ -373,7 +373,7 @@ const deleteBooking = async (id: string) => {
                 href={booking.details.voucherUrl} 
                 target="_blank" 
                 rel="noreferrer"
-                className="flex-shrink-0 text-[10px] font-bold text-[var(--trip-text)] border border-ink/20 px-3 py-1.5 rounded-full hover:bg-ink hover:text-white transition-all flex items-center gap-1.5 shadow-sm"
+                className="flex-shrink-0 text-[10px] font-bold text-[var(--trip-text)] border border-[var(--trip-text)]/20 px-3 py-1.5 rounded-full hover:bg-[var(--trip-primary)] hover:text-white transition-all flex items-center gap-1.5 shadow-sm"
               >
                 查看憑證
                 <i className="fa-solid fa-arrow-up-right-from-square text-[8px]"></i>
