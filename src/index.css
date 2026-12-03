@@ -1,8 +1,20 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* 旅行主題顏色 */
+:root {
+  --trip-background: #E7DDD3;
+  --trip-surface: #D2C2B2;
+  --trip-primary: #577C8E;
+  --trip-accent: #DC8670;
+  --trip-text: #2B2C2B;
+  --trip-nav: #2B2C2B;
+}
+
+/* 底部導覽列 */
 .glass-nav {
-  background: #2B2C2B;
+  background: var(--trip-nav);
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
   padding-bottom: env(safe-area-inset-bottom);
 }
