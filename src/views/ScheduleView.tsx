@@ -753,7 +753,22 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
                 placeholder="https://example.com"
               />
             </div>
-             <div className="space-y-2"><label className="text-[10px] font-bold text-earth-dark uppercase pl-1">預計時間</label><input type="time" value={editingItem.time} onChange={(e) => setEditingItem({...editingItem, time: e.target.value})} className="w-full h-[56px] p-5 bg-white border-2 border-paper rounded-[2rem] font-bold text-ink shadow-sm text-center" /></div>
+            <div className="space-y-2">
+                  <label className="text-[10px] font-bold text-earth-dark uppercase pl-1">
+                    預計時間
+                  </label>
+                  <input
+                    type="time"
+                    value={editingItem.time}
+                    onChange={(e) => setEditingItem({...editingItem, time: e.target.value})}
+                    className="w-full h-[56px] p-5 rounded-[2rem] font-bold shadow-sm text-center outline-none"
+                    style={{
+                      backgroundColor: 'var(--trip-background)',
+                      border: '2px solid var(--trip-primary)',
+                      color: 'var(--trip-text)',
+                    }}
+                  />
+                </div>
                {/* 交通方式 */}
                 <div className="space-y-2">
                   <label className="text-[10px] font-bold text-earth-dark uppercase pl-1">
@@ -858,7 +873,12 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
                             })
                           }
                           placeholder="0"
-                          className="w-full h-[56px] p-5 pr-10 bg-white border-2 border-paper rounded-[2rem] font-bold text-ink shadow-sm text-center"
+                          className="w-full h-[56px] p-5 pr-10 rounded-[2rem] font-bold shadow-sm text-center outline-none"
+                          style={{
+                            backgroundColor: 'var(--trip-background)',
+                            border: '2px solid var(--trip-primary)',
+                            color: 'var(--trip-text)',
+                          }}
                         />
                         <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold opacity-60"
                         style={{ color: 'var(--trip-text)' }}>
