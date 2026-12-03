@@ -14,7 +14,7 @@ import {
   createTrip,
   setCurrentTripId,
 } from './firebaseService';
-import type { TripSummary } from './firebaseService';
+import type { TripSummary, TripTheme } from './firebaseService';
 
 const App: React.FC = () => {
   // 旅行目錄
@@ -36,6 +36,10 @@ const App: React.FC = () => {
   const [pinInput, setPinInput] = useState('');
   const [members, setMembers] = useState<Member[]>([]);
   const [sharedDriveUrl, setSharedDriveUrl] = useState<string>('');
+  // 旅行主題設定
+const [showThemeModal, setShowThemeModal] = useState(false);
+const [themeDraft, setThemeDraft] = useState<TripTheme | null>(null);
+const [isSavingTheme, setIsSavingTheme] = useState(false);
 
   // 初始化登入並讀取旅行目錄
   useEffect(() => {
@@ -248,6 +252,88 @@ const App: React.FC = () => {
   ];
 
   const currentTrip = trips.find(trip => trip.id === selectedTripId);
+  // 旅行主題預設配色
+const themePresets: { name: string; theme: TripTheme }[] = [
+  {
+    name: '奶油風',
+    theme: {
+      background: '#E7DDD3',
+      surface: '#D2C2B2',
+      primary: '#577C8E',
+      accent: '#DC8670',
+      text: '#2B2C2B',
+      nav: '#2B2C2B'
+    }
+  },
+  {
+    name: '北歐風',
+    theme: {
+      background: '#EAF0F2',
+      surface: '#D5E0E5',
+      primary: '#577C8E',
+      accent: '#D99A78',
+      text: '#263238',
+      nav: '#263238'
+    }
+  },
+  {
+    name: '森林風',
+    theme: {
+      background: '#E7EBDD',
+      surface: '#D1DCC5',
+      primary: '#557A46',
+      accent: '#C58B52',
+      text: '#28352A',
+      nav: '#28352A'
+    }
+  },
+  {
+    name: '海洋風',
+    theme: {
+      background: '#E5EFF3',
+      surface: '#C9DFE8',
+      primary: '#367C9B',
+      accent: '#E29B78',
+      text: '#20323A',
+      nav: '#20323A'
+    }
+  }
+];
+
+// 開啟主題設定
+const handleOpenThemeModal = () => {
+  if (!currentTrip) return;
+
+  setThemeDraft({ ...currentTrip.theme });
+  setShowThemeModal(true);
+};
+
+// 儲存主題設定
+const handleSaveTheme = async () => {
+  if (!selectedTripId || !themeDraft) return;
+
+  try {
+    setIsSavingTheme(true);
+
+    await dbService.updateField('theme', themeDraft);
+
+    setTrips(prev =>
+      prev.map(trip =>
+        trip.id === selectedTripId
+          ? { ...trip, theme: { ...themeDraft } }
+          : trip
+      )
+    );
+
+    setShowThemeModal(false);
+    alert('主題顏色已儲存！');
+  } catch (error) {
+    console.error('儲存主題失敗：', error);
+    alert('儲存失敗，請稍後再試。');
+  } finally {
+    setIsSavingTheme(false);
+  }
+};
 
   // ======================================
   // 旅行目錄畫面
@@ -423,9 +509,23 @@ return (
           <i className="fa-solid fa-chevron-left" />
           旅行目錄
         </button>
-        <span className="text-ink text-sm font-bold truncate max-w-[55%]">
-          {currentTrip?.name || '目前旅行'}
-        </span>
+       <div className="flex items-center gap-2 min-w-0">
+  <span className="text-ink text-sm font-bold truncate">
+    {currentTrip?.name || '目前旅行'}
+  </span>
+
+  <button
+    onClick={handleOpenThemeModal}
+    className="flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center"
+    style={{
+      backgroundColor: 'var(--trip-surface)',
+      color: 'var(--trip-text)'
+    }}
+    title="調整旅行主題"
+  >
+    <i className="fa-solid fa-palette"></i>
+  </button>
+</div>
       </div>
 
       <main className="w-full flex-grow overflow-x-hidden pb-[calc(6rem+env(safe-area-inset-bottom))]">
