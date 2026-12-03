@@ -308,10 +308,21 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
   const categoryList: Category[] = ['Attraction', 'Food', 'Transport', 'Accommodation', 'Activity', 'Shopping'];
 
   return (
-    <div className="pb-24 px-4 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 overflow-x-hidden">
+    <div
+  className="pb-24 px-4 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 overflow-x-hidden"
+  style={{
+    backgroundColor: 'var(--trip-background)',
+    color: 'var(--trip-text)',
+  }}
+>
       <div className="pt-2 flex justify-between items-center px-1">
         <div className="flex items-center gap-2">
-          <h1 className="text-3xl font-bold text-ink tracking-tight">行程日誌</h1>
+          <h1
+          className="text-3xl font-bold tracking-tight"
+          style={{ color: 'var(--trip-primary)' }}
+        >
+          行程日誌
+        </h1>
           {onToggleLock && (
             <button 
               onClick={onToggleLock}
@@ -370,7 +381,24 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
 
       <div className="flex gap-4 overflow-x-auto py-4 no-scrollbar items-center px-2 snap-x snap-mandatory">
         {dates.map((date) => (
-          <div key={date} onClick={() => setSelectedDate(date)} className={`flex-shrink-0 w-16 h-20 rounded-[2rem] flex flex-col items-center justify-center transition-all cursor-pointer snap-start ${selectedDate === date ? 'bg-ink text-white scale-110 shadow-xl border-2 border-white' : 'bg-white text-ink border-2 border-paper/40 hover:border-harbor/40'}`}>
+          <div key={date} onClick={() => setSelectedDate(date)} 
+            className={`flex-shrink-0 w-16 h-20 rounded-[2rem] flex flex-col items-center justify-center transition-all cursor-pointer snap-start border-2 ${
+            selectedDate === date
+              ? 'text-white scale-110 shadow-xl'
+              : 'hover:opacity-80'
+              }`}
+              style={
+                selectedDate === date
+                  ? {
+                      backgroundColor: 'var(--trip-primary)',
+                      borderColor: 'var(--trip-primary)',
+                    }
+                  : {
+                      backgroundColor: 'var(--trip-surface)',
+                      color: 'var(--trip-text)',
+                      borderColor: 'var(--trip-primary)',
+                    }
+              }>
             <span className="text-[10px] font-bold">{new Date(date).getMonth() + 1}月</span>
             <span className="text-xl font-bold">{new Date(date).getDate()}</span>
           </div>
