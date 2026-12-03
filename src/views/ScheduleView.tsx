@@ -1,5 +1,3 @@
-
-
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Modal, NordicButton } from '../components/Shared';
 import { MOCK_WEATHER, CATEGORY_COLORS } from '../constants';
@@ -911,10 +909,7 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
           color: 'var(--trip-text)',
         }}
       /></div>
-      <div
-  className="pt-2 space-y-3 rounded-[2rem]"
-  style={{ backgroundColor: 'var(--trip-primary)' }}
->
+   <div className="pt-2 space-y-3">
   <NordicButton
     onClick={() => {
       const rawLink = editingItem.link?.trim();
@@ -927,7 +922,6 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
           : 'https://' + rawLink;
       }
 
-      // 完整安全版
       const updatedItem: any = {
         id: editingItem.id,
         time: editingItem.time,
@@ -939,8 +933,10 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
       if (formattedLink) updatedItem.link = formattedLink;
       if (editingItem.note) updatedItem.note = editingItem.note;
       if (editingItem.transportMode) updatedItem.transportMode = editingItem.transportMode;
-      if (editingItem.travelMinutes !== undefined)
+
+      if (editingItem.travelMinutes !== undefined) {
         updatedItem.travelMinutes = editingItem.travelMinutes;
+      }
 
       const next = { ...fullSchedule };
 
@@ -956,15 +952,30 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
       updateScheduleCloud(next);
       setShowEditModal(false);
     }}
-    className="w-full py-5 font-bold !bg-transparent !text-white"
+    className="w-full py-5 font-bold !bg-[var(--trip-primary)] !text-white"
   >
     儲存行程細節
   </NordicButton>
+
+  <button
+    onClick={() => {
+      updateScheduleCloud({
+        ...fullSchedule,
+        [selectedDate]: {
+          ...currentDayData!,
+          items: (currentDayData!.items || []).filter(
+            i => i.id !== editingItem.id
+          )
+        }
+      });
+      setShowEditModal(false);
+    }}
+    className="w-full py-3 text-stamp font-bold text-xs uppercase hover:underline"
+  >
+    <i className="fa-solid fa-trash-can mr-2"></i>
+    刪除此項行程
+  </button>
 </div>
-              <button onClick={() => { updateScheduleCloud({ ...fullSchedule, [selectedDate]: { ...currentDayData!, items: (currentDayData!.items || []).filter(i => i.id !== editingItem.id) } }); setShowEditModal(false); }}
-                className="w-full py-3 font-bold text-xs uppercase hover:underline"
-                style={{ color: 'var(--trip-accent)' }}><i className="fa-solid fa-trash-can mr-2"></i> 刪除此項行程</button>
-            </div>
           </div>
         )}
       </Modal>
