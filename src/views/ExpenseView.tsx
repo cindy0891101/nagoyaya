@@ -548,7 +548,7 @@ const settlement: Settlement = {
         </div>
       </div>
 
-      <NordicButton onClick={openAddModal} className="w-full h-14 bg-sage border-none shadow-xl active:scale-95 transition-all text-sm font-bold tracking-[0.2em] uppercase">
+      <NordicButton onClick={openAddModal} className="w-full h-14 bg-[var(--trip-primary)] border-none shadow-xl active:scale-95 transition-all text-sm font-bold tracking-[0.2em] uppercase">
         <i className="fa-solid fa-plus text-xs"></i> 新增支出
       </NordicButton>
 
@@ -595,7 +595,7 @@ const settlement: Settlement = {
               </span>
             </div>
             <div className="relative group">
-              <button className="w-10 h-10 rounded-full bg-[var(--trip-surface)] shadow-md border border-paper/30 flex items-center justify-center text-[var(--trip-primary)] active:scale-90 transition-all">
+              <button className="w-10 h-10 rounded-full bg-[var(--trip-surface)] shadow-md border border-[var(--trip-primary)]/20 flex items-center justify-center text-[var(--trip-primary)] active:scale-90 transition-all">
                 <i className="fa-solid fa-user-gear text-sm"></i>
               </button>
               <div className="absolute right-0 top-12 bg-[var(--trip-surface)] rounded-2xl shadow-2xl border border-paper/20 p-2 z-50 min-w-[120px] opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-all scale-95 group-hover:scale-100">
@@ -649,7 +649,7 @@ const settlement: Settlement = {
                   {drillDownCategory === cat.id && (
                     <div className="px-2 space-y-1.5 animate-in slide-in-from-top-1 duration-300 pb-2">
                       {cat.items.map(item => (
-                        <div key={item.id} className="bg-paper/5 p-3 rounded-xl border border-paper/20 flex justify-between items-center text-[10px] font-bold">
+                        <div key={item.id} className="bg-[var(--trip-background)] p-3 rounded-xl border border-[var(--trip-primary)]/20 flex justify-between items-center text-[10px] font-bold">
                           <div className="flex flex-col">
                             <span className="text-[var(--trip-text)]">{item.note || '旅途支出'}</span>
                             <span className="text-earth-dark/50 text-[8px] uppercase tracking-widest">{item.date}</span>
@@ -708,7 +708,7 @@ const settlement: Settlement = {
       <Modal isOpen={showCalculator} onClose={() => setShowCalculator(false)} title="匯率換算計算機">
         <div className="space-y-5 pb-2">
           <div className="text-center"><span className="text-[9px] font-bold text-earth-dark/40 uppercase tracking-widest">匯率最後更新: {lastSyncTime || '正在同步...'}</span></div>
-          <div className="bg-[var(--trip-background)] p-5 rounded-4xl border border-paper/40 relative shadow-md">
+          <div className="bg-[var(--trip-background)] p-5 rounded-4xl border border-[var(--trip-primary)]/20 relative shadow-md">
              <div className="flex items-center justify-between gap-3">
                <div className="flex-1 flex flex-col">
                   <div className="flex items-center gap-2 mb-2">
@@ -751,7 +751,7 @@ const settlement: Settlement = {
             <button onClick={handleCalcResult} className="h-14 rounded-2xl bg-[var(--trip-primary)]/80 text-white font-bold text-xl shadow-lg">=</button>
             <button onClick={() => handleCalcInput('0')} className="h-14 rounded-2xl bg-[var(--trip-surface)] text-[var(--trip-primary)] font-bold text-xl border border-paper/20 shadow-sm">0</button>
             <button onClick={() => handleCalcInput('.')} className="h-14 rounded-2xl bg-[var(--trip-surface)] text-[var(--trip-primary)] font-bold text-xl border border-paper/20 shadow-sm">.</button>
-            <button onClick={() => setShowRateManager(true)} className="h-14 rounded-2xl bg-paper/20 text-[var(--trip-primary)] font-bold text-lg border border-paper/40 shadow-sm"><i className="fa-solid fa-gear text-sm opacity-60"></i></button>
+            <button onClick={() => setShowRateManager(true)} className="h-14 rounded-2xl bg-[var(--trip-surface)] text-[var(--trip-primary)] font-bold text-lg border border-[var(--trip-primary)]/20 shadow-sm"><i className="fa-solid fa-gear text-sm opacity-60"></i></button>
             <button onClick={() => setShowCalculator(false)} className="h-14 rounded-2xl bg-[var(--trip-primary)] text-white font-bold text-xl shadow-lg"><i className="fa-solid fa-check"></i></button>
           </div>
         </div>
@@ -785,7 +785,7 @@ const settlement: Settlement = {
             </div>
             <button onClick={handleAddCurrency} className="w-full h-11 bg-[var(--trip-primary)] text-white rounded-xl text-[10px] tracking-widest uppercase font-bold shadow-md">確認新增匯率</button>
           </div>
-          <button onClick={() => setShowRateManager(false)} className="w-full py-3.5 rounded-2xl bg-paper/40 text-[var(--trip-primary)] text-[10px] tracking-[0.2em] uppercase font-bold">返回計算機</button>
+          <button onClick={() => setShowRateManager(false)} className="w-full py-3.5 rounded-2xl bg-[var(--trip-surface)] text-[var(--trip-primary)] text-[10px] tracking-[0.2em] uppercase font-bold">返回計算機</button>
         </div>
       </Modal>
 
@@ -805,7 +805,7 @@ const settlement: Settlement = {
       </div>
 
       {settlementData.length === 0 ? (
-        <div className="py-10 border-2 border-dashed border-[var(--trip-primary)/20] rounded-[2rem] flex items-center justify-center bg-[var(--trip-surface)]/10">
+        <div className="py-10 border-2 border-dashed border-[var(--trip-primary)]/20 rounded-[2rem] flex items-center justify-center bg-[var(--trip-surface)]/10">
           <span className="text-[10px] font-bold text-[#CEC4B7] italic tracking-tight">
             目前沒有新的欠帳
           </span>
@@ -819,7 +819,7 @@ const settlement: Settlement = {
               <div
                 key={idx}
                 onClick={() => markAsCleared(rep)}
-                className="bg-[var(--trip-surface)] py-3.5 px-5 rounded-[2rem] border border-[var(--trip-primary)/20] flex items-center justify-between active:scale-95 transition-all cursor-pointer shadow-sm"
+                className="bg-[var(--trip-surface)] py-3.5 px-5 rounded-[2rem] border border-[var(--trip-primary)]/20 flex items-center justify-between active:scale-95 transition-all cursor-pointer shadow-sm"
               >
                 <div className="flex flex-col items-center gap-1 w-12">
                   <img src={from?.avatar} className="w-9 h-9 rounded-full border border-[#E7DDD3]" alt="" />
