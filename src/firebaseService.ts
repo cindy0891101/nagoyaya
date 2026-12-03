@@ -200,6 +200,15 @@ export const bookingsService = {
 // 旅行目錄管理
 // ================================
 
+export interface TripTheme {
+  background: string;
+  surface: string;
+  primary: string;
+  accent: string;
+  text: string;
+  nav: string;
+}
+
 export interface TripSummary {
   id: string;
   name: string;
@@ -207,6 +216,7 @@ export interface TripSummary {
   startDate?: string;
   endDate?: string;
   createdAt?: number;
+  theme: TripTheme;
 }
 
 // 取得所有旅行
@@ -219,19 +229,25 @@ export const getTrips = async (): Promise<TripSummary[]> => {
   return snapshot.docs.map((tripDoc) => {
     const data = tripDoc.data();
 
-    return {
-      id: tripDoc.id,
-      name:
-        data.name ||
-        (tripDoc.id === 'trip_2025_nordic_master'
-          ? '北歐之旅'
-          : '未命名旅行'),
-      destination: data.destination || '',
-      startDate: data.startDate || '',
-      endDate: data.endDate || '',
-      createdAt: data.createdAt || 0,
-    };
-  });
+  return {
+  id: tripDoc.id,
+  name:
+    data.name ||
+    (tripDoc.id === 'trip_2025_nordic_master'
+      ? '北歐之旅'
+      : '未命名旅行'),
+  destination: data.destination || '',
+  startDate: data.startDate || '',
+  endDate: data.endDate || '',
+  createdAt: data.createdAt || 0,
+  theme: {
+    background: data.theme?.background || '#E7DDD3',
+    surface: data.theme?.surface || '#D2C2B2',
+    primary: data.theme?.primary || '#577C8E',
+    accent: data.theme?.accent || '#DC8670',
+    text: data.theme?.text || '#2B2C2B',
+    nav: data.theme?.nav || '#2B2C2B',
+  },
 };
 
 // 建立新旅行
