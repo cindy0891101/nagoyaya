@@ -8,6 +8,7 @@ import {
   onSnapshot,
   updateDoc,
   setDoc,
+  getDocs,
   enableIndexedDbPersistence,
 } from 'firebase/firestore';
 import {
@@ -195,7 +196,75 @@ export const bookingsService = {
   },
 };
 
+// ================================
+// 旅行目錄管理
+// ================================
 
+export interface TripSummary {
+  id: string;
+  name: string;
+  destination?: string;
+  startDate?: string;
+  endDate?: string;
+  createdAt?: number;
+}
+
+// 取得所有旅行
+export const getTrips = async (): Promise<TripSummary[]> => {
+  await ensureAuthReady();
+
+  const tripsRef = collection(db, 'trips');
+  const snapshot = await getDocs(tripsRef);
+
+  return snapshot.docs.map((tripDoc) => {
+    const data = tripDoc.data();
+
+    return {
+      id: tripDoc.id,
+      name:
+        data.name ||
+        (tripDoc.id === 'trip_2025_nordic_master'
+          ? '北歐之旅'
+          : '未命名旅行'),
+      destination: data.destination || '',
+      startDate: data.startDate || '',
+      endDate: data.endDate || '',
+      createdAt: data.createdAt || 0,
+    };
+  });
+};
+
+// 建立新旅行
+export const createTrip = async (trip: {
+  name: string;
+  destination?: string;
+  startDate?: string;
+  endDate?: string;
+}): Promise<string> => {
+  await ensureAuthReady();
+
+  const newTripRef = doc(collection(db, 'trips'));
+
+  await setDoc(newTripRef, {
+    name: trip.name,
+    destination: trip.destination || '',
+    startDate: trip.startDate || '',
+    endDate: trip.endDate || '',
+    createdAt: Date.now(),
+
+    // 每趟旅行預設主題色
+    theme: {
+      background: '#E7DDD3',
+      surface: '#D2C2B2',
+      primary: '#577C8E',
+      accent: '#DC8670',
+      text: '#2B2C2B',
+      nav: '#2B2C2B',
+    },
+  });
+
+  return newTripRef.id;
+};
 
 
 
