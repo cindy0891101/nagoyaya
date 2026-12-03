@@ -581,18 +581,24 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
           <div className="space-y-6 overflow-x-hidden pb-4">
             <div className="px-1 pt-1">
               <label className="text-[10px] font-bold text-earth-dark uppercase tracking-widest pl-1 block mb-2">搜尋目的地 (城市或地標)</label>
-              <div className="bg-white p-1 rounded-full border-2 border-paper shadow-sm flex items-center gap-2">
+              <div
+                className="p-1 rounded-full border-2 shadow-sm flex items-center gap-2"
+                style={{
+                  backgroundColor: 'var(--trip-surface)',
+                  borderColor: 'var(--trip-primary)',
+                }}
+              >
                 <input 
                   type="text" 
                   value={searchQuery} 
                   onChange={(e) => setSearchQuery(e.target.value)} 
                   placeholder="搜尋目的地 (例如：北海道)..." 
-                  className="min-w-0 flex-grow h-[56px] p-4 bg-transparent font-bold text-ink text-sm outline-none pl-4" 
+                  className="min-w-0 flex-grow h-[56px] p-4 bg-transparent font-bold text-sm outline-none pl-4" style={{ color: 'var(--trip-text)' }} 
                 />
                 <button 
                   onClick={() => fetchWeatherForLocationAndDate(searchQuery, selectedDate)} 
                   disabled={isFetchingWeather} 
-                  className="w-12 h-12 min-w-[48px] bg-ink text-white rounded-full flex items-center justify-center flex-shrink-0 active:scale-90 transition-all shadow-md mr-1 disabled:opacity-50"
+                  className="w-12 h-12 min-w-[48px] rounded-full flex items-center justify-center flex-shrink-0 active:scale-90 transition-all shadow-md mr-1 disabled:opacity-50" style={{   backgroundColor: 'var(--trip-primary)',   color: '#FFFFFF', }}
                 >
                   {isFetchingWeather ? (
                       <FontAwesomeIcon
@@ -611,12 +617,12 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
 
             <div className="px-1 animate-in fade-in slide-in-from-top-2 duration-300">
               {tempMetadata.forecast && tempMetadata.forecast.length > 0 && tempMetadata.isLive ? (
-                <div className="bg-white p-6 rounded-4xl border-2 border-paper shadow-lg flex items-center justify-between">
+                <div   className="p-6 rounded-4xl border-2 shadow-lg flex items-center justify-between"   style={{     backgroundColor: 'var(--trip-surface)',     borderColor: 'var(--trip-primary)',     color: 'var(--trip-text)',   }} >
                    <div className="flex flex-col">
                       <span className="text-[9px] font-bold text-earth-dark uppercase tracking-widest block mb-1">搜尋結果</span>
-                      <p className="text-lg font-bold text-harbor leading-tight">{tempMetadata.locationName}</p>
+                      <p   className="text-lg font-bold leading-tight"   style={{ color: 'var(--trip-primary)' }} >   {tempMetadata.locationName} </p>
                       <div className="flex items-center gap-2 mt-2">
-                         <span className="text-2xl font-bold text-ink">{tempMetadata.forecast[4]?.temp ?? '--'}°C</span>
+                         <span   className="text-2xl font-bold"   style={{ color: 'var(--trip-text)' }} >   {tempMetadata.forecast[4]?.temp ?? '--'}°C </span>
                          <span className="text-[10px] text-earth-dark font-bold">體感 {tempMetadata.forecast[4]?.feelsLike ?? '--'}°</span>
                       </div>
                    </div>
@@ -624,7 +630,7 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
                    </div>
                 </div>
               ) : (
-                <div className="bg-white/50 p-6 rounded-4xl border-2 border-paper shadow-inner text-center">
+                <div   className="p-6 rounded-4xl border-2 shadow-inner text-center"   style={{     backgroundColor: 'var(--trip-background)',     borderColor: 'var(--trip-primary)',   }} >
                    <p className="text-[10px] text-earth-dark font-bold opacity-60 italic">輸入地點並點擊放大鏡以查看預覽</p>
                 </div>
               )}
