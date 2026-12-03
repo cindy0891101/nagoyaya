@@ -762,7 +762,13 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
                     交通方式
                   </label>
                 
-                  <div className="flex gap-2 bg-white/60 border-2 border-paper rounded-[2rem] p-2 shadow-inner">
+                  <div
+                  className="flex gap-2 rounded-[2rem] p-2 shadow-inner"
+                  style={{
+                    backgroundColor: 'var(--trip-background)',
+                    border: '2px solid var(--trip-primary)',
+                  }}
+                >
                     {TRANSPORT_OPTIONS.map(opt => {
                       const active = editingItem.transportMode === opt.key;
                 
@@ -775,18 +781,21 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
                               transportMode: opt.key,
                             })
                           }
-                          className={`
-                            flex-1 h-[56px]
-                            rounded-[1.5rem]
-                            flex flex-col items-center justify-center gap-1
-                            transition-all duration-200
-                            ${
-                              active
-                                ? 'bg-ink text-white shadow-md scale-[1.02]'
-                                : 'bg-white text-earth-dark/60 hover:bg-paper/60'
-                            }
-                            active:scale-95
-                          `}
+                    className="
+              flex-1 h-[56px]
+              rounded-[1.5rem]
+              flex flex-col items-center justify-center gap-1
+              transition-all duration-200
+              active:scale-95
+            "
+            style={{
+              backgroundColor: active
+                ? 'var(--trip-primary)'
+                : 'var(--trip-surface)',
+              color: active ? '#FFFFFF' : 'var(--trip-text)',
+              boxShadow: active ? '0 4px 10px rgba(0,0,0,0.15)' : 'none',
+              transform: active ? 'scale(1.02)' : 'scale(1)',
+            }}
                         >
                           <span className="text-2xl leading-none">
                             {opt.emoji}
@@ -857,11 +866,32 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
               </div>
             <div className="space-y-2">
               <label className="text-[10px] font-bold text-earth-dark uppercase pl-1">行程類別</label>
-              <div className="grid grid-cols-6 gap-2 p-2 bg-white border-2 border-paper rounded-[1.5rem] shadow-sm">
-                {categoryList.map(cat => (<button key={cat} onClick={() => setEditingItem({...editingItem, category: cat})} className={`aspect-square rounded-xl flex items-center justify-center transition-all ${editingItem.category === cat ? `${CATEGORY_COLORS[cat] || 'bg-ink'} text-white shadow-md` : 'text-earth/50'}`}>
-                  <span className={editingItem.category === cat ? 'text-white' : 'text-earth/50'}>
-                    {getCategoryIcon(cat)}
-                  </span></button>))}
+              <div
+                  className="grid grid-cols-6 gap-2 p-2 rounded-[1.5rem] shadow-sm"
+                  style={{
+                    backgroundColor: 'var(--trip-background)',
+                    border: '2px solid var(--trip-primary)',
+                  }}
+                >
+                {categoryList.map(cat => {
+                  const active = editingItem.category === cat;
+                
+                  return (
+                    <button
+                      key={cat}
+                      onClick={() => setEditingItem({...editingItem, category: cat})}
+                      className="aspect-square rounded-xl flex items-center justify-center transition-all active:scale-95"
+                      style={{
+                        backgroundColor: active ? 'var(--trip-primary)' : 'transparent',
+                        color: active ? '#FFFFFF' : 'var(--trip-text)',
+                        opacity: active ? 1 : 0.6,
+                        boxShadow: active ? '0 3px 8px rgba(0,0,0,0.15)' : 'none',
+                      }}
+                    >
+                      {getCategoryIcon(cat)}
+                    </button>
+                  );
+                })}
               </div>
             </div>
             <div className="space-y-2"><label className="text-[10px] font-bold text-earth-dark uppercase pl-1">行程備註細節</label><textarea value={editingItem.note} onChange={(e) => setEditingItem({...editingItem, note: e.target.value})} className="w-full p-5 bg-white border-2 border-paper rounded-[2rem] text-sm text-ink min-h-[100px] shadow-sm" /></div>
