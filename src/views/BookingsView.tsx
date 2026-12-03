@@ -131,7 +131,7 @@ const deleteBooking = async (id: string) => {
                 <div className="text-xl font-bold tracking-tight">{flight.title}</div>
               </div>
               <div className="flex items-center gap-3">
-                <div className="bg-white/10 px-3 py-1 rounded-full flex items-center gap-2 border border-white/5">
+                <div className="bg-[var(--trip-surface)]/40 px-3 py-1 rounded-full flex items-center gap-2 border border-white/5">
                   <span className="text-[10px] font-bold tracking-wider">{flight.date}</span>
                   <i className="fa-solid fa-plane text-[8px] -rotate-45"></i>
                 </div>
@@ -178,7 +178,7 @@ const deleteBooking = async (id: string) => {
                 <div className="text-[8px] text-[var(--trip-text)]/40 font-bold uppercase tracking-[0.15em] mt-2">ARRIVAL</div>
               </div>
             </div>
-            <div className="w-full h-px bg-slate/5 my-3"></div>
+            <div className="w-full h-px bg-[var(--trip-primary)]/10 my-3"></div>
             <div className="flex justify-between items-center px-1 pb-1">
               <div className="flex flex-col">
                 <span className="text-[8px] font-bold text-[var(--trip-text)]/30 uppercase tracking-widest block">TERMINAL</span>
@@ -291,7 +291,7 @@ const deleteBooking = async (id: string) => {
 
           <div   className={`overflow-hidden transition-all duration-500 ${isExpanded ? 'max-h-[300px] border-t border-black/5' : 'max-h-0'}`}   style={{ backgroundColor: 'var(--trip-surface)' }} >
             <div className="p-6">
-              <div className="bg-cream/10 p-5 rounded-3xl border border-paper/10">
+              <div   className="p-5 rounded-3xl border border-black/5"   style={{ backgroundColor: 'var(--trip-background)' }} >
                 <span className="text-[8px] font-bold text-[var(--trip-text)] uppercase tracking-widest block mb-2 opacity-60">乘車備註</span>
                 <p className="text-sm text-[var(--trip-text)]/70 font-bold leading-relaxed">
                   {ticket.details.info || '尚未輸入詳細乘車資訊'}
@@ -333,14 +333,14 @@ const deleteBooking = async (id: string) => {
             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
             alt={booking.title} 
           />
-          <div className="absolute top-4 left-4 bg-ink/80 backdrop-blur-md px-3 py-1 rounded-full text-[8px] font-bold uppercase tracking-[0.2em] text-white shadow-lg border border-white/10">
+          <div className="absolute top-4 left-4 bg-[var(--trip-primary)]/90 backdrop-blur-md px-3 py-1 rounded-full text-[8px] font-bold uppercase tracking-[0.2em] text-white shadow-lg border border-white/10">
             {typeLabel}
           </div>
           {isEditMode && (
             <div className="absolute top-4 right-4 flex gap-2">
               <button 
                 onClick={() => { setEditingBooking(booking); setShowAddModal(true); }}
-                className="w-8 h-8 rounded-full bg-white/90 text-[var(--trip-text)] flex items-center justify-center hover:bg-white transition-all shadow-md"
+                className="w-8 h-8 rounded-full text-[var(--trip-text)] flex items-center justify-center transition-all shadow-md" style={{ backgroundColor: 'var(--trip-background)' }}
               >
                 <i className="fa-solid fa-pen text-[10px]"></i>
               </button>
@@ -462,7 +462,7 @@ const deleteBooking = async (id: string) => {
             {filteredBookings.length > 0 ? (
               filteredBookings.map((flight, idx) => renderWalletFlight(flight, idx))
             ) : (
-              <div className="py-24 text-center text-[var(--trip-text)]/20 border-2 border-dashed border-[var(--trip-primary)] rounded-[2.5rem] bg-white/10">
+              <div className="py-24 text-center text-[var(--trip-text)]/20 border-2 border-dashed border-[var(--trip-primary)] rounded-[2.5rem] bg-[var(--trip-surface)]/40">
                 <i className="fa-solid fa-plane-departure text-6xl mb-4 opacity-10"></i>
                 <p className="text-xs font-bold uppercase tracking-widest">目前尚無航班記錄</p>
               </div>
@@ -473,7 +473,7 @@ const deleteBooking = async (id: string) => {
              {filteredBookings.length > 0 ? (
                 filteredBookings.map((ticket, idx) => renderWalletTicket(ticket, idx))
              ) : (
-                <div className="py-24 text-center text-[var(--trip-text)]/20 border-2 border-dashed border-[var(--trip-primary)] rounded-[2.5rem] bg-white/10">
+                <div className="py-24 text-center text-[var(--trip-text)]/20 border-2 border-dashed border-[var(--trip-primary)] rounded-[2.5rem] bg-[var(--trip-surface)]/40">
                   <i className="fa-solid fa-train text-6xl mb-4 opacity-10"></i>
                   <p className="text-xs font-bold uppercase tracking-widest">目前尚無交通票記錄</p>
                 </div>
@@ -484,7 +484,7 @@ const deleteBooking = async (id: string) => {
             {filteredBookings.length > 0 ? (
               filteredBookings.map(renderGenericCard)
             ) : (
-              <div className="py-24 text-center text-[var(--trip-text)]/20 border-2 border-dashed border-[var(--trip-primary)] rounded-[2.5rem] bg-white/10">
+              <div className="py-24 text-center text-[var(--trip-text)]/20 border-2 border-dashed border-[var(--trip-primary)] rounded-[2.5rem] bg-[var(--trip-surface)]/40">
                 <i className="fa-solid fa-box-open text-6xl mb-4 opacity-10"></i>
                 <p className="text-xs font-bold uppercase tracking-widest">目前尚無預訂記錄</p>
               </div>
