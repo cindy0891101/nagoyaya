@@ -777,13 +777,13 @@ const settlement: Settlement = {
               </div>
             ))}
           </div>
-          <div className="var(--trip-background) p-4 rounded-3xl border-2 border-dashed border-paper/40 space-y-3 shadow-inner">
+          <div className="bg-[var(--trip-background)] p-4 rounded-3xl border-2 border-dashed border-[var(--trip-primary)]/30 space-y-3 shadow-inner">
             <div className="text-center"><span className="text-[9px] font-bold text-earth-dark/50 uppercase tracking-widest">新增自定義匯率</span></div>
             <div className="grid grid-cols-2 gap-3">
               <input type="text" placeholder="代碼 (JPY)" value={newCurrencyCode} onChange={(e) => setNewCurrencyCode(e.target.value.toUpperCase())} className="w-full p-3 bg-[var(--trip-background)] border border-paper/30 rounded-xl font-bold text-[var(--trip-primary)] text-[11px] outline-none shadow-sm" />
               <input type="number" placeholder="對台幣匯率" value={newCurrencyRate} onChange={(e) => setNewCurrencyRate(e.target.value)} className="w-full p-3 bg-[var(--trip-background)] border border-paper/30 rounded-xl font-bold text-[var(--trip-primary)] text-[11px] outline-none shadow-sm" />
             </div>
-            <button onClick={handleAddCurrency} className="w-full h-11 var(--trip-primary) text-white rounded-xl text-[10px] tracking-widest uppercase font-bold shadow-md">確認新增匯率</button>
+            <button onClick={handleAddCurrency} className="w-full h-11 bg-[var(--trip-primary)] text-white rounded-xl text-[10px] tracking-widest uppercase font-bold shadow-md">確認新增匯率</button>
           </div>
           <button onClick={() => setShowRateManager(false)} className="w-full py-3.5 rounded-2xl bg-paper/40 text-[var(--trip-primary)] text-[10px] tracking-[0.2em] uppercase font-bold">返回計算機</button>
         </div>
@@ -874,7 +874,7 @@ const settlement: Settlement = {
                 <div
                   key={`${s.id}-${idx}`}
                   onClick={() => undoSettlement(s.id)}
-                  className="var(--trip-background) py-2.5 px-4 rounded-[1.75rem] border border-[#E5DFD6] flex items-center justify-between active:scale-95 transition-all cursor-pointer opacity-90"
+                  className="bg-[var(--trip-background)] py-2.5 px-4 rounded-[1.75rem] border border-[var(--trip-primary)]/20 flex items-center justify-between active:scale-95 transition-all cursor-pointer opacity-90"
                 >
                   <div className="flex flex-col items-center gap-1 w-10">
                     <img src={from?.avatar} className="w-7 h-7 rounded-full border border-white/50 grayscale opacity-40" alt="" />
@@ -887,7 +887,7 @@ const settlement: Settlement = {
                     <div className="text-[11px] font-bold text-earth-dark/30 line-through mb-0.5">
                       {activeCurrency} {Math.round(r.amount).toLocaleString()}
                     </div>
-                    <div className="var(--trip-primary)/10 px-3 py-0.5 rounded-full text-[8px] font-bold text-earth-dark/50 uppercase tracking-widest">
+                    <div className="bg-[var(--trip-primary)]/10 px-3 py-0.5 rounded-full text-[8px] font-bold text-[var(--trip-primary)] uppercase tracking-widest">
                       已結清
                     </div>
                   </div>
