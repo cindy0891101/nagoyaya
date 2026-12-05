@@ -960,7 +960,7 @@ const settlement: Settlement = {
           <hr className="border-[var(--trip-primary)]/30 -mx-6 mb-2" />
           <div className="flex gap-2 bg-[var(--trip-background)] border border-[var(--trip-primary)]/30 rounded-2xl p-1.5 shadow-sm">
              <select value={formData.currency} onChange={(e) => setFormData({...formData, currency: e.target.value})} className="bg-cream/40 px-4 rounded-xl font-bold text-[var(--trip-text)] text-xs outline-none">
-                {Object.keys(currencyRates).map(c => <option key={c} value={c}>{c}</option>)}
+                {(showEdit ? Array.from(new Set([...activeCurrencies, formData.currency])) : activeCurrencies).map(c => <option key={c} value={c}>{c}</option>)}
              </select>
              <input type="number" placeholder="輸入支出金額" value={formData.amount} onChange={(e) => setFormData({...formData, amount: e.target.value})} className="flex-grow p-3 bg-transparent font-bold text-[var(--trip-text)] text-xl outline-none" />
           </div>
