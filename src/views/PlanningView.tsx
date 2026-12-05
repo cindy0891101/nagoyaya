@@ -204,8 +204,7 @@ const renderMemberSelect = () => (
         <NordicCard
           key={member.id}
           onClick={() => setSelectedMemberId(member.id)}
-          className="flex flex-col items-center py-5 shadow-sm border-2 transition-all"
-          style={{ borderColor: 'var(--trip-primary)' }}
+          className="flex flex-col items-center py-5 shadow-sm border-2 border-[var(--trip-primary)] transition-all"
         >
           <img
             src={member.avatar}
