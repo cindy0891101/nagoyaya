@@ -21,6 +21,8 @@ import {
   ref,
   uploadBytes,
   getDownloadURL,
+  listAll,
+  deleteObject,
 } from 'firebase/storage';
 import type { Member } from './types';
 import { compressImage } from './imageUtils';
@@ -282,7 +284,51 @@ export const createTrip = async (trip: {
 
   return newTripRef.id;
 };
+// 修改旅行基本資料（保留原 ID、主題及其他欄位）
+export const updateTrip = async (
+  tripId: string,
+  trip: {
+    name: string;
+    destination?: string;
+    startDate?: string;
+    endDate?: string;
+  }
+): Promise<void> => {
+  await ensureAuthReady();
 
+  const tripRef = doc(db, 'trips', tripId);
+
+  await updateDoc(tripRef, {
+    name: trip.name,
+    destination: trip.destination || '',
+    startDate: trip.startDate || '',
+    endDate: trip.endDate || '',
+  });
+};
+
+// 刪除旅行及其已知的子集合、頭像檔案
+export const deleteTrip = async (tripId: string): Promise<void> => {
+  await ensureAuthReady();
+
+  // 1. 刪除該旅行底下的預訂資料
+  const bookingsRef = collection(db, 'trips', tripId, 'bookings');
+  const bookingsSnapshot = await getDocs(bookingsRef);
+
+  for (const bookingDoc of bookingsSnapshot.docs) {
+    await deleteDoc(bookingDoc.ref);
+  }
+
+  // 2. 刪除該旅行底下的成員頭像
+  const avatarsRef = ref(storage, `trips/${tripId}/avatars`);
+  const avatars = await listAll(avatarsRef);
+
+  for (const avatar of avatars.items) {
+    await deleteObject(avatar);
+  }
+
+  // 3. 最後刪除旅行主文件
+  await deleteDoc(doc(db, 'trips', tripId));
+};
 
 
 
