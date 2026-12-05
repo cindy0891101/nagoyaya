@@ -361,10 +361,9 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
             {currentDayData.metadata.forecast.map((w, idx) => (
               <div
                 key={idx}
-                className="backdrop-blur-sm p-4 rounded-3xl min-w-[105px] text-center border-2 shadow-xl flex-shrink-0 snap-start animate-in fade-in duration-500"
+                className="backdrop-blur-sm p-4 rounded-3xl min-w-[105px] text-center shadow-xl flex-shrink-0 snap-start animate-in fade-in duration-500"
                 style={{
                   backgroundColor: 'var(--trip-surface)',
-                  borderColor: 'var(--trip-primary)',
                   color: 'var(--trip-text)',
                 }}
               >
@@ -402,7 +401,7 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
       <div className="flex gap-4 overflow-x-auto py-4 no-scrollbar items-center px-2 snap-x snap-mandatory">
         {dates.map((date) => (
           <div key={date} onClick={() => setSelectedDate(date)} 
-            className={`flex-shrink-0 w-16 h-20 rounded-[2rem] flex flex-col items-center justify-center transition-all cursor-pointer snap-start border-2 ${
+            className={`flex-shrink-0 w-16 h-20 rounded-[2rem] flex flex-col items-center justify-center transition-all cursor-pointer snap-start ${
             selectedDate === date
               ? 'text-white scale-110 shadow-xl'
               : 'hover:opacity-80'
@@ -411,12 +410,10 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
                 selectedDate === date
                   ? {
                       backgroundColor: 'var(--trip-primary)',
-                      borderColor: 'var(--trip-primary)',
                     }
                   : {
                       backgroundColor: 'var(--trip-surface)',
                       color: 'var(--trip-text)',
-                      borderColor: 'var(--trip-primary)',
                     }
               }>
             <span className="text-[10px] font-bold">{new Date(date).getMonth() + 1}月</span>
@@ -462,12 +459,11 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
             
            <div
                 onClick={() => isEditMode && (setEditingItem(item), setShowEditModal(true))}
-                className={`rounded-[2rem] p-6 shadow-md border-2
+                className={`rounded-[2rem] p-6 shadow-md
                   ${isEditMode ? 'hover:opacity-90 cursor-pointer' : ''}
                   transition-all flex justify-between items-center`}
                 style={{
                   backgroundColor: 'var(--trip-surface)',
-                  borderColor: 'var(--trip-primary)',
                   color: 'var(--trip-text)',
                 }}
               >
