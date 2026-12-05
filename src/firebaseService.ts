@@ -26,7 +26,7 @@ import type { Member } from './types';
 import { compressImage } from './imageUtils';
 
 const firebaseConfig = {
-  apiKey: "AIZaSyC9qgtxnZ6qj0KCP0GLRi_rrnAOqkiSeno",
+  apiKey: "AIzaSyC9qgtxnZ6qj0KCP0GLRi_rrnAOqkisEno",
   authDomain: "fi-travel.firebaseapp.com",
   projectId: "fi-travel",
   storageBucket: "fi-travel.firebasestorage.app",
