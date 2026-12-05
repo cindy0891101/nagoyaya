@@ -12,6 +12,8 @@ import {
   uploadMemberAvatar,
   getTrips,
   createTrip,
+  updateTrip,
+  deleteTrip,
   setCurrentTripId,
 } from './firebaseService';
 import type { TripSummary, TripTheme } from './firebaseService';
@@ -28,7 +30,24 @@ const App: React.FC = () => {
   const [newTripStartDate, setNewTripStartDate] = useState('');
   const [newTripEndDate, setNewTripEndDate] = useState('');
   const [isCreatingTrip, setIsCreatingTrip] = useState(false);
-
+  // 首頁旅行目錄管理模式
+  const [isDirectoryEditMode, setIsDirectoryEditMode] = useState(false);
+  const [showDirectoryLockModal, setShowDirectoryLockModal] = useState(false);
+  const [directoryPinInput, setDirectoryPinInput] = useState('');
+  
+  // 編輯旅行
+  const [editingTrip, setEditingTrip] = useState<TripSummary | null>(null);
+  const [editTripName, setEditTripName] = useState('');
+  const [editTripDestination, setEditTripDestination] = useState('');
+  const [editTripStartDate, setEditTripStartDate] = useState('');
+  const [editTripEndDate, setEditTripEndDate] = useState('');
+  const [isUpdatingTrip, setIsUpdatingTrip] = useState(false);
+  
+  // 刪除旅行
+  const [tripToDelete, setTripToDelete] = useState<TripSummary | null>(null);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [isDeletingTrip, setIsDeletingTrip] = useState(false);
+  
   // 原本的頁面狀態
   const [activeTab, setActiveTab] = useState<'schedule' | 'bookings' | 'expense' | 'planning' | 'members'>('schedule');
   const [isEditMode, setIsEditMode] = useState(false);
@@ -163,6 +182,100 @@ const [isSavingTheme, setIsSavingTheme] = useState(false);
       setShowLockModal(true);
     }
   };
+
+  // 首頁旅行目錄鎖頭
+const handleDirectoryLock = () => {
+  if (isDirectoryEditMode) {
+    setIsDirectoryEditMode(false);
+  } else {
+    setShowDirectoryLockModal(true);
+  }
+};
+
+// 驗證首頁管理密碼
+const handleVerifyDirectoryPin = () => {
+  if (directoryPinInput === '007') {
+    setIsDirectoryEditMode(true);
+    setShowDirectoryLockModal(false);
+    setDirectoryPinInput('');
+  } else {
+    alert('密碼錯誤！');
+    setDirectoryPinInput('');
+  }
+};
+
+// 開啟旅行編輯視窗
+const handleOpenEditTrip = (trip: TripSummary) => {
+  setEditingTrip(trip);
+  setEditTripName(trip.name || '');
+  setEditTripDestination(trip.destination || '');
+  setEditTripStartDate(trip.startDate || '');
+  setEditTripEndDate(trip.endDate || '');
+};
+
+// 儲存旅行修改
+const handleUpdateTrip = async () => {
+  if (!editingTrip || !editTripName.trim()) {
+    alert('請輸入旅行名稱');
+    return;
+  }
+
+  try {
+    setIsUpdatingTrip(true);
+
+    await updateTrip(editingTrip.id, {
+      name: editTripName.trim(),
+      destination: editTripDestination.trim(),
+      startDate: editTripStartDate,
+      endDate: editTripEndDate,
+    });
+
+    setTrips(await getTrips());
+    setEditingTrip(null);
+
+    alert('旅行資料已更新！');
+  } catch (error) {
+    console.error('修改旅行失敗：', error);
+    alert('修改失敗，請稍後再試。');
+  } finally {
+    setIsUpdatingTrip(false);
+  }
+};
+
+// 開啟刪除確認視窗
+const handleOpenDeleteTrip = (trip: TripSummary) => {
+  setTripToDelete(trip);
+  setDeleteConfirmText('');
+};
+
+// 確認刪除旅行
+const handleConfirmDeleteTrip = async () => {
+  if (!tripToDelete || deleteConfirmText !== 'delete') {
+    return;
+  }
+
+  try {
+    setIsDeletingTrip(true);
+
+    await deleteTrip(tripToDelete.id);
+
+    setTrips(prev => prev.filter(trip => trip.id !== tripToDelete.id));
+
+    if (localStorage.getItem('lastSelectedTripId') === tripToDelete.id) {
+      localStorage.removeItem('lastSelectedTripId');
+    }
+
+    setTripToDelete(null);
+    setDeleteConfirmText('');
+
+    alert('旅行已刪除。');
+  } catch (error) {
+    console.error('刪除旅行失敗：', error);
+    alert('刪除失敗，請檢查 Firebase 權限或網路連線。');
+  } finally {
+    setIsDeletingTrip(false);
+  }
+};
 
   const handleVerifyPin = () => {
     if (pinInput === '007') {
