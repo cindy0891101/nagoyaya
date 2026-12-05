@@ -454,13 +454,46 @@ const renderChecklist = () => {
         <p className="text-earth-dark mt-1 font-bold text-xs italic">同步所有人的準備進度</p>
       </div>
 
-      <div className="flex bg-white/60 p-1.5 rounded-full border border-paper/40 shadow-inner">
-        {(['todo', 'packing', 'shopping', 'info'] as const).map((t) => (
-          <button key={t} onClick={() => { setActiveTab(t); setSelectedMemberId(null); }} className={`flex-1 py-2.5 rounded-full text-[10px] font-bold transition-all uppercase tracking-widest ${activeTab === t ? 'bg-sage text-white shadow-lg' : 'text-earth-dark/60 hover:bg-white/30'}`}>
-            {t === 'todo' ? '團隊待辦' : t === 'packing' ? '行李' : t === 'shopping' ? '採買' : '資訊'}
-          </button>
-        ))}
-      </div>
+
+<div
+  className="flex p-1.5 rounded-full border shadow-inner"
+  style={{
+    backgroundColor: 'var(--trip-surface)',
+    borderColor: 'var(--trip-primary)'
+  }}
+>
+  {(['todo', 'packing', 'shopping', 'info'] as const).map((t) => (
+    <button
+      key={t}
+      onClick={() => {
+        setActiveTab(t);
+        setSelectedMemberId(null);
+      }}
+      className="flex-1 py-2.5 rounded-full text-[10px] font-bold transition-all uppercase tracking-widest"
+      style={{
+        backgroundColor: activeTab === t
+          ? 'var(--trip-primary)'
+          : 'transparent',
+        color: activeTab === t
+          ? 'var(--trip-surface)'
+          : 'var(--trip-text)',
+        opacity: activeTab === t ? 1 : 0.65,
+        boxShadow: activeTab === t
+          ? '0 4px 10px rgba(0,0,0,0.12)'
+          : 'none'
+      }}
+    >
+      {t === 'todo'
+        ? '團隊待辦'
+        : t === 'packing'
+          ? '行李'
+          : t === 'shopping'
+            ? '採買'
+            : '資訊'}
+    </button>
+  ))}
+</div>
+
 
       
 {activeTab === 'todo' && (
