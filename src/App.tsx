@@ -454,17 +454,39 @@ const handleSaveTheme = async () => {
   if (!selectedTripId) {
     return (
       <div className="min-h-screen max-w-lg mx-auto bg-cream overflow-x-hidden relative flex flex-col px-5">
-        <div className="pt-[calc(env(safe-area-inset-top)+2rem)] pb-6">
-          <p className="text-steel text-xs font-bold tracking-[0.25em] mb-2">
-            MY TRAVEL COLLECTION
-          </p>
-          <h1 className="text-3xl font-bold text-ink">
-            我的旅行
-          </h1>
-          <p className="text-steel text-sm mt-2">
-            選擇一趟旅行，開始你的旅程
-          </p>
-        </div>
+       <div className="pt-[calc(env(safe-area-inset-top)+2rem)] pb-6">
+  <div className="flex items-start justify-between">
+    <div>
+      <p className="text-steel text-xs font-bold tracking-[0.25em] mb-2">
+        MY TRAVEL COLLECTION
+      </p>
+
+      <h1 className="text-3xl font-bold text-ink">
+        我的旅行
+      </h1>
+
+      <p className="text-steel text-sm mt-2">
+        選擇一趟旅行，開始你的旅程
+      </p>
+    </div>
+
+    <button
+      type="button"
+      onClick={handleDirectoryLock}
+      className="w-10 h-10 rounded-full bg-white/70 text-steel flex items-center justify-center shadow-sm"
+      title={isDirectoryEditMode ? '鎖定管理模式' : '管理旅行'}
+    >
+      <i className={`fa-solid ${isDirectoryEditMode ? 'fa-lock-open' : 'fa-lock'} text-lg`} />
+    </button>
+  </div>
+
+  {isDirectoryEditMode && (
+    <p className="text-xs text-harbor font-bold mt-3">
+      <i className="fa-solid fa-pen-to-square mr-1" />
+      旅行管理模式已開啟
+    </p>
+  )}
+</div>
 
         {isLoadingTrips ? (
           <div className="flex-1 flex items-center justify-center text-steel">
@@ -472,59 +494,275 @@ const handleSaveTheme = async () => {
           </div>
         ) : (
           <>
-            <div className="space-y-4 pb-8">
-              {trips.map((trip) => (
-                <button
-                  key={trip.id}
-                  onClick={() => handleSelectTrip(trip.id)}
-                  className="w-full text-left bg-white rounded-3xl overflow-hidden shadow-sm border border-paper/60 active:scale-[0.98] transition-all"
-                >
-                  <div className="h-3 bg-harbor" />
-                  <div className="p-5">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <h2 className="text-xl font-bold text-ink">
-                          {trip.name}
-                        </h2>
-                        {trip.destination && (
-                          <p className="text-steel text-sm mt-1">
-                            <i className="fa-solid fa-location-dot mr-2" />
-                            {trip.destination}
-                          </p>
-                        )}
-                      </div>
-                      <i className="fa-solid fa-chevron-right text-harbor mt-2" />
-                    </div>
+           <div className="space-y-4 pb-8">
+  {trips.map((trip) => (
+    <div
+      key={trip.id}
+      className="w-full bg-white rounded-3xl overflow-hidden shadow-sm border border-paper/60"
+    >
+      <button
+        type="button"
+        onClick={() => handleSelectTrip(trip.id)}
+        className="w-full text-left active:scale-[0.98] transition-all"
+      >
+        <div className="h-3 bg-harbor" />
 
-                    {(trip.startDate || trip.endDate) && (
-                      <p className="text-steel text-xs mt-4">
-                        <i className="fa-regular fa-calendar mr-2" />
-                        {trip.startDate || '日期未定'}
-                        {trip.endDate ? ` ～ ${trip.endDate}` : ''}
-                      </p>
-                    )}
+        <div className="p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-bold text-ink">
+                {trip.name}
+              </h2>
 
-                    {trip.id === 'trip_2025_nordic_master' && (
-                      <span className="inline-block mt-4 text-xs font-bold text-harbor bg-cream px-3 py-1 rounded-full">
-                        原有旅行
-                      </span>
-                    )}
-                  </div>
-                </button>
-              ))}
-
-              <button
-                onClick={() => setShowCreateTrip(true)}
-                className="w-full min-h-32 border-2 border-dashed border-steel/50 rounded-3xl flex flex-col items-center justify-center gap-3 text-steel hover:bg-white/40 transition-colors"
-              >
-                <i className="fa-solid fa-circle-plus text-3xl" />
-                <span className="font-bold">新增一趟旅行</span>
-                <span className="text-xs">建立獨立的行程、預訂、記帳與成員資料</span>
-              </button>
+              {trip.destination && (
+                <p className="text-steel text-sm mt-1">
+                  <i className="fa-solid fa-location-dot mr-2" />
+                  {trip.destination}
+                </p>
+              )}
             </div>
+
+            <i className="fa-solid fa-chevron-right text-harbor mt-2" />
+          </div>
+
+          {(trip.startDate || trip.endDate) && (
+            <p className="text-steel text-xs mt-4">
+              <i className="fa-regular fa-calendar mr-2" />
+              {trip.startDate || '日期未定'}
+              {trip.endDate ? ` ～ ${trip.endDate}` : ''}
+            </p>
+          )}
+
+          {trip.id === 'trip_2025_nordic_master' && (
+            <span className="inline-block mt-4 text-xs font-bold text-harbor bg-cream px-3 py-1 rounded-full">
+              原有旅行
+            </span>
+          )}
+        </div>
+      </button>
+
+      {isDirectoryEditMode && (
+        <div className="flex gap-3 px-5 pb-5">
+          <button
+            type="button"
+            onClick={() => handleOpenEditTrip(trip)}
+            className="flex-1 py-3 rounded-xl bg-cream text-harbor font-bold text-sm"
+          >
+            <i className="fa-solid fa-pen mr-2" />
+            編輯
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleOpenDeleteTrip(trip)}
+            className="flex-1 py-3 rounded-xl bg-red-50 text-red-600 font-bold text-sm"
+          >
+            <i className="fa-solid fa-trash mr-2" />
+            刪除
+          </button>
+        </div>
+      )}
+    </div>
+  ))}
+
+  {isDirectoryEditMode && (
+    <button
+      type="button"
+      onClick={() => setShowCreateTrip(true)}
+      className="w-full min-h-32 border-2 border-dashed border-steel/50 rounded-3xl flex flex-col items-center justify-center gap-3 text-steel hover:bg-white/40 transition-colors"
+    >
+      <i className="fa-solid fa-circle-plus text-3xl" />
+      <span className="font-bold">新增一趟旅行</span>
+      <span className="text-xs">
+        建立獨立的行程、預訂、記帳與成員資料
+      </span>
+    </button>
+  )}
+</div>
           </>
         )}
 
+        {/* 首頁管理密碼視窗 */}
+{showDirectoryLockModal && (
+  <div className="fixed inset-0 z-[110] bg-black/50 flex items-center justify-center p-5">
+    <div className="bg-cream w-full max-w-md rounded-3xl p-6 shadow-xl">
+      <div className="flex items-center justify-between mb-5">
+        <h2 className="text-xl font-bold text-ink">
+          啟用旅行管理
+        </h2>
+        <button
+          type="button"
+          onClick={() => {
+            setShowDirectoryLockModal(false);
+            setDirectoryPinInput('');
+          }}
+          className="text-steel text-xl"
+        >
+          <i className="fa-solid fa-xmark" />
+        </button>
+      </div>
+
+      <p className="text-steel text-sm mb-4 text-center">
+        請輸入管理密碼以開啟新增、編輯及刪除功能
+      </p>
+
+      <input
+        type="password"
+        value={directoryPinInput}
+        onChange={e => setDirectoryPinInput(e.target.value)}
+        onKeyDown={e => {
+          if (e.key === 'Enter') handleVerifyDirectoryPin();
+        }}
+        maxLength={3}
+        placeholder="***"
+        className="w-full p-4 text-center text-3xl tracking-[0.5em] bg-white border-2 border-paper rounded-2xl"
+        autoFocus
+      />
+
+      <button
+        type="button"
+        onClick={handleVerifyDirectoryPin}
+        className="w-full mt-4 py-4 rounded-2xl bg-harbor text-white font-bold"
+      >
+        確認驗證
+      </button>
+    </div>
+  </div>
+)}
+
+{/* 編輯旅行視窗 */}
+{editingTrip && (
+  <div className="fixed inset-0 z-[110] bg-black/50 flex items-center justify-center p-5">
+    <div className="bg-cream w-full max-w-md rounded-3xl p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div className="flex items-center justify-between mb-5">
+        <h2 className="text-xl font-bold text-ink">編輯旅行</h2>
+        <button
+          type="button"
+          onClick={() => setEditingTrip(null)}
+          className="text-steel text-xl"
+        >
+          <i className="fa-solid fa-xmark" />
+        </button>
+      </div>
+
+      <div className="space-y-4">
+        <div>
+          <label className="block text-sm font-bold text-ink mb-2">
+            旅行名稱 *
+          </label>
+          <input
+            value={editTripName}
+            onChange={e => setEditTripName(e.target.value)}
+            className="w-full p-3 rounded-xl border border-paper bg-white text-ink"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-bold text-ink mb-2">
+            目的地
+          </label>
+          <input
+            value={editTripDestination}
+            onChange={e => setEditTripDestination(e.target.value)}
+            className="w-full p-3 rounded-xl border border-paper bg-white text-ink"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-bold text-ink mb-2">
+            開始日期
+          </label>
+          <input
+            type="date"
+            value={editTripStartDate}
+            onChange={e => setEditTripStartDate(e.target.value)}
+            className="w-full p-3 rounded-xl border border-paper bg-white text-ink"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-bold text-ink mb-2">
+            結束日期
+          </label>
+          <input
+            type="date"
+            value={editTripEndDate}
+            onChange={e => setEditTripEndDate(e.target.value)}
+            className="w-full p-3 rounded-xl border border-paper bg-white text-ink"
+          />
+        </div>
+
+        <button
+          type="button"
+          onClick={handleUpdateTrip}
+          disabled={isUpdatingTrip || !editTripName.trim()}
+          className="w-full py-4 rounded-2xl bg-harbor text-white font-bold disabled:opacity-50"
+        >
+          {isUpdatingTrip ? '儲存中...' : '儲存修改'}
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
+{/* 刪除旅行二次確認視窗 */}
+{tripToDelete && (
+  <div className="fixed inset-0 z-[120] bg-black/50 flex items-center justify-center p-5">
+    <div className="bg-cream w-full max-w-md rounded-3xl p-6 shadow-xl">
+      <div className="text-center">
+        <i className="fa-solid fa-triangle-exclamation text-3xl text-red-500 mb-3" />
+
+        <h2 className="text-xl font-bold text-ink">
+          是否確認刪除？
+        </h2>
+
+        <p className="text-sm text-steel mt-3">
+          即將刪除「{tripToDelete.name}」。
+          <br />
+          此操作會一併刪除該旅行的相關資料，且無法復原。
+        </p>
+      </div>
+
+      <div className="mt-5">
+        <label className="block text-sm font-bold text-ink mb-2">
+          請輸入小寫 delete 以確認
+        </label>
+
+        <input
+          type="text"
+          value={deleteConfirmText}
+          onChange={e => setDeleteConfirmText(e.target.value)}
+          placeholder="delete"
+          className="w-full p-3 rounded-xl border border-paper bg-white text-ink"
+          autoComplete="off"
+        />
+      </div>
+
+      <div className="flex gap-3 mt-5">
+        <button
+          type="button"
+          onClick={() => {
+            setTripToDelete(null);
+            setDeleteConfirmText('');
+          }}
+          disabled={isDeletingTrip}
+          className="flex-1 py-3 rounded-xl bg-white text-steel font-bold"
+        >
+          取消
+        </button>
+
+        <button
+          type="button"
+          onClick={handleConfirmDeleteTrip}
+          disabled={isDeletingTrip || deleteConfirmText !== 'delete'}
+          className="flex-1 py-3 rounded-xl bg-red-600 text-white font-bold disabled:opacity-40"
+        >
+          {isDeletingTrip ? '刪除中...' : '確認刪除'}
+        </button>
+      </div>
+    </div>
+  </div>
+)}
         {showCreateTrip && (
           <div className="fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-5">
             <div className="bg-cream w-full max-w-md rounded-3xl p-6 shadow-xl max-h-[90vh] overflow-y-auto">
