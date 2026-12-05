@@ -153,6 +153,11 @@ const ExpenseView: React.FC<ExpenseViewProps> = ({ members }) => {
     if (!activeCurrencies.includes(calcTargetCurrency)) setCalcTargetCurrency('TWD');
   }, [secondaryCurrency]);
 
+  useEffect(() => {
+    setNewCurrencyCode(secondaryCurrency);
+    setNewCurrencyRate(currencyRates[secondaryCurrency]?.toString() || '');
+  }, [secondaryCurrency, currencyRates]);
+
   const totalTeamExpense = useMemo(() => {
   return Math.round(
     expenses.reduce((acc, exp) => {
@@ -341,14 +346,6 @@ expenses.forEach(exp => {
     void dbService.updateField('currencyRates', next);
     void dbService.updateField('secondaryCurrency', code);
     setNewCurrencyRate('');
-  };
-
-  const deleteCurrency = (code: string) => {
-    if (code !== secondaryCurrency) return;
-    const next = { ...currencyRates, TWD: 1, EUR: currencyRates.EUR || INITIAL_CURRENCIES.EUR };
-    setCurrencyRates(next); setSecondaryCurrency('EUR'); setActiveCurrency('TWD');
-    void dbService.updateField('currencyRates', next);
-    void dbService.updateField('secondaryCurrency', 'EUR');
   };
 
   const syncRates = async () => {
@@ -561,7 +558,7 @@ const settlement: Settlement = {
 
       {expenses.some(exp => !activeCurrencies.includes(exp.currency)) && (
         <div className="text-[10px] text-[var(--trip-text)]/55 bg-[var(--trip-surface)]/60 rounded-xl px-4 py-3">
-          其他幣別的歷史紀錄仍完整保留，未納入目前統計與結算；切換第二幣別即可查看。
+          其他幣別的歷史紀錄仍完整保留，不會轉換或刪除。可在「換算」中的幣別設定切回該幣別查看，且不會混入目前的統計與結算。
         </div>
       )}
 
@@ -803,9 +800,9 @@ const settlement: Settlement = {
               <div key={code} className="bg-[var(--trip-surface)] p-3.5 rounded-2xl border border-[var(--trip-primary)]/20 flex justify-between items-center shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-[var(--trip-background)]/10 flex items-center justify-center font-bold text-[var(--trip-primary)] text-[11px]">{code}</div>
-                  <div className="text-xs font-bold text-[var(--trip-primary)] tracking-tight">x {rate.toFixed(4)} TWD</div>
+                  <div className="text-xs font-bold text-[var(--trip-primary)] tracking-tight">1 {code} = {rate.toFixed(4)} TWD</div>
                 </div>
-                {code !== 'TWD' && <button onClick={() => deleteCurrency(code)} className="text-[var(--trip-primary)]/40 hover:text-[var(--trip-primary)] p-2"><i className="fa-solid fa-trash-can text-[11px]"></i></button>}
+                {code === secondaryCurrency && <span className="text-[9px] font-bold text-[var(--trip-primary)]">目前使用</span>}
               </div>
             ))}
           </div>
@@ -813,7 +810,7 @@ const settlement: Settlement = {
             <div className="text-center"><span className="text-[9px] font-bold text-[var(--trip-text)]/50 uppercase tracking-widest">設定本趟旅行的第二幣別</span></div>
             <div className="text-[10px] text-[var(--trip-text)]/60 text-center">目前第二幣別：{secondaryCurrency}。匯率格式為 1 {newCurrencyCode} = 幾 TWD。</div>
             <div className="grid grid-cols-2 gap-3">
-              <select value={newCurrencyCode} onChange={(e) => setNewCurrencyCode(e.target.value)} className="w-full p-3 bg-[var(--trip-background)] border border-[var(--trip-primary)]/20 rounded-xl font-bold text-[var(--trip-primary)] text-[11px] outline-none shadow-sm">
+              <select value={newCurrencyCode} onChange={(e) => { setNewCurrencyCode(e.target.value); setNewCurrencyRate(currencyRates[e.target.value]?.toString() || ''); }} className="w-full p-3 bg-[var(--trip-background)] border border-[var(--trip-primary)]/20 rounded-xl font-bold text-[var(--trip-primary)] text-[11px] outline-none shadow-sm">
                   {supportedCurrencies.map(code => <option key={code} value={code}>{code}</option>)}
                 </select>
              <input
