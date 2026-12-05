@@ -779,45 +779,140 @@ const renderChecklist = () => {
 )}
 
 
-      <Modal isOpen={showAddTodo} onClose={() => setShowAddTodo(false)} title="新增團隊待辦">
-        <div className="space-y-6 pb-4">
-          <div className="space-y-2">
-            <label className="text-[10px] font-bold text-earth-dark uppercase tracking-widest pl-1">任務描述</label>
-            <input type="text" placeholder="例如：訂購機場接送..." value={todoInput.text} onChange={(e) => setTodoInput({ ...todoInput, text: e.target.value })} className="w-full p-3.5 bg-white border-2 border-paper/30 rounded-[1.75rem] font-bold text-sage outline-none shadow-sm" />
-          </div>
-          <div className="space-y-2">
-            <label className="text-[10px] font-bold text-earth-dark uppercase tracking-widest pl-1">負責人</label>
-            <select value={todoInput.assignedTo} onChange={(e) => setTodoInput({ ...todoInput, assignedTo: e.target.value })} className="w-full p-3.5 bg-white border-2 border-paper/30 rounded-[1.75rem] font-bold text-sage outline-none shadow-sm appearance-none">
-              <option value="ALL">全體成員 (Everyone)</option>
-              {members.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
-            </select>
-          </div>
-          <NordicButton onClick={handleAddTodo} className="w-full h-14 bg-sage text-white font-bold mt-2 shadow-xl border-none uppercase tracking-widest">確定新增任務</NordicButton>
-        </div>
-      </Modal>
+     
+<Modal
+  isOpen={showAddTodo}
+  onClose={() => setShowAddTodo(false)}
+  title="新增團隊待辦"
+>
+  <div className="space-y-6 pb-4">
+    <div className="space-y-2">
+      <label
+        className="text-[10px] font-bold uppercase tracking-widest pl-1"
+        style={{ color: 'var(--trip-text)' }}
+      >
+        任務描述
+      </label>
 
-      <Modal isOpen={showAddItemModal} onClose={() => setShowAddItemModal(false)} title={`新增${activeTab === 'packing' ? '行李' : '採買'}項目`}>
-        <div className="space-y-6 pb-4">
-          <div className="space-y-2">
-            <label className="text-[10px] font-bold text-earth-dark uppercase tracking-widest pl-1">項目名稱</label>
-            <input type="text" placeholder="輸入名稱..." value={newItem.text} onChange={(e) => setNewItem({ ...newItem, text: e.target.value })} className="w-full p-3.5 bg-white border-2 border-paper/30 rounded-[1.75rem] font-bold text-sage outline-none shadow-sm" />
-          </div>
-          {activeTab === 'packing' && (
-            <div className="space-y-3">
-              <label className="text-[10px] font-bold text-earth-dark uppercase tracking-widest pl-1">分類類別</label>
-              <div className="grid grid-cols-2 gap-3">
-                {PACKING_CATS.map(cat => (
-                  <button key={cat.id} onClick={() => setNewItem({ ...newItem, category: cat.id })} className={`py-2.5 px-3 rounded-2xl text-[11px] font-bold transition-all border-2 flex items-center gap-3 ${newItem.category === cat.id ? 'bg-sage text-white border-sage shadow-lg' : 'bg-white text-earth-dark/60 border-paper/20'}`}>
-                    <i className={`fa-solid ${cat.icon} text-xs`}></i>
-                    {cat.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-          <NordicButton onClick={handleAddItem} className="w-full h-14 bg-sage text-white font-bold mt-4 shadow-xl border-none uppercase tracking-widest">加入清單</NordicButton>
+      <input
+        type="text"
+        placeholder="例如：訂購機場接送..."
+        value={todoInput.text}
+        onChange={(e) => setTodoInput({ ...todoInput, text: e.target.value })}
+        className="w-full p-3.5 border-2 rounded-[1.75rem] font-bold outline-none shadow-sm"
+        style={{
+          backgroundColor: 'var(--trip-background)',
+          borderColor: 'var(--trip-primary)',
+          color: 'var(--trip-text)'
+        }}
+      />
+    </div>
+
+    <div className="space-y-2">
+      <label
+        className="text-[10px] font-bold uppercase tracking-widest pl-1"
+        style={{ color: 'var(--trip-text)' }}
+      >
+        負責人
+      </label>
+
+      <select
+        value={todoInput.assignedTo}
+        onChange={(e) => setTodoInput({ ...todoInput, assignedTo: e.target.value })}
+        className="w-full p-3.5 border-2 rounded-[1.75rem] font-bold outline-none shadow-sm appearance-none"
+        style={{
+          backgroundColor: 'var(--trip-background)',
+          borderColor: 'var(--trip-primary)',
+          color: 'var(--trip-text)'
+        }}
+      >
+        <option value="ALL">全體成員 (Everyone)</option>
+        {members.map(m => (
+          <option key={m.id} value={m.id}>{m.name}</option>
+        ))}
+      </select>
+    </div>
+
+    <NordicButton
+      onClick={handleAddTodo}
+      className="w-full h-14 font-bold mt-2 shadow-xl border-none uppercase tracking-widest bg-[var(--trip-primary)] text-[var(--trip-surface)]"
+    >
+      確定新增任務
+    </NordicButton>
+  </div>
+</Modal>
+
+<Modal
+  isOpen={showAddItemModal}
+  onClose={() => setShowAddItemModal(false)}
+  title={`新增${activeTab === 'packing' ? '行李' : '採買'}項目`}
+>
+  <div className="space-y-6 pb-4">
+    <div className="space-y-2">
+      <label
+        className="text-[10px] font-bold uppercase tracking-widest pl-1"
+        style={{ color: 'var(--trip-text)' }}
+      >
+        項目名稱
+      </label>
+
+      <input
+        type="text"
+        placeholder="輸入名稱..."
+        value={newItem.text}
+        onChange={(e) => setNewItem({ ...newItem, text: e.target.value })}
+        className="w-full p-3.5 border-2 rounded-[1.75rem] font-bold outline-none shadow-sm"
+        style={{
+          backgroundColor: 'var(--trip-background)',
+          borderColor: 'var(--trip-primary)',
+          color: 'var(--trip-text)'
+        }}
+      />
+    </div>
+
+    {activeTab === 'packing' && (
+      <div className="space-y-3">
+        <label
+          className="text-[10px] font-bold uppercase tracking-widest pl-1"
+          style={{ color: 'var(--trip-text)' }}
+        >
+          分類類別
+        </label>
+
+        <div className="grid grid-cols-2 gap-3">
+          {PACKING_CATS.map(cat => (
+            <button
+              key={cat.id}
+              onClick={() => setNewItem({ ...newItem, category: cat.id })}
+              className="py-2.5 px-3 rounded-2xl text-[11px] font-bold transition-all border-2 flex items-center gap-3"
+              style={{
+                backgroundColor: newItem.category === cat.id
+                  ? 'var(--trip-primary)'
+                  : 'var(--trip-surface)',
+                color: newItem.category === cat.id
+                  ? 'var(--trip-surface)'
+                  : 'var(--trip-text)',
+                borderColor: 'var(--trip-primary)',
+                opacity: newItem.category === cat.id ? 1 : 0.7
+              }}
+            >
+              <i className={`fa-solid ${cat.icon} text-xs`}></i>
+              {cat.label}
+            </button>
+          ))}
         </div>
-      </Modal>
+      </div>
+    )}
+
+    <NordicButton
+      onClick={handleAddItem}
+      className="w-full h-14 font-bold mt-4 shadow-xl border-none uppercase tracking-widest bg-[var(--trip-primary)] text-[var(--trip-surface)]"
+    >
+      加入清單
+    </NordicButton>
+  </div>
+</Modal>
+
     </div>
   );
 };
