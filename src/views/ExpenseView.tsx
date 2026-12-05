@@ -83,12 +83,12 @@ const DonutChart: React.FC<{
         )}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-        <span className="text-[10px] font-bold text-earth-dark/50 uppercase tracking-[0.2em] mb-0.5">Total Expenses</span>
+        <span className="text-[10px] font-bold text-[var(--trip-text)]/50 uppercase tracking-[0.2em] mb-0.5">Total Expenses</span>
         <div className="flex items-baseline gap-1">
           <span className="text-[10px] font-bold text-[var(--trip-primary)]/60">
   {currency}
 </span>
-          <span className="text-xl font-bold text-ink tracking-tighter">
+          <span className="text-xl font-bold text-[var(--trip-text)] tracking-tighter">
             {total.toLocaleString()}
           </span>
         </div>
@@ -491,7 +491,7 @@ const settlement: Settlement = {
     <div className="pb-24 px-4 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 overflow-x-hidden">
       <div className="pt-2">
         <h1 className="text-3xl font-bold text-[var(--trip-text)] tracking-tight">記帳本</h1>
-        <p className="text-earth-dark mt-1 font-bold text-xs italic">同步於雲端的團隊開支</p>
+        <p className="text-[var(--trip-text)] mt-1 font-bold text-xs italic">同步於雲端的團隊開支</p>
       </div>
       <div className="flex gap-2 mt-3">
         {(['TWD', 'EUR'] as const).map(c => (
@@ -504,7 +504,7 @@ const settlement: Settlement = {
               ${
                 activeCurrency === c
                   ? 'bg-[var(--trip-primary)] text-white shadow-md'
-                  : 'bg-paper/30 text-earth-dark/50'
+                  : 'bg-[var(--trip-background)]/30 text-[var(--trip-text)]/50'
               }
             `}
           >
@@ -554,7 +554,7 @@ const settlement: Settlement = {
 
       <div className="space-y-3 pb-8">
         {expenses.length === 0 ? (
-          <div className="py-16 text-center text-earth-dark/40 italic text-sm font-bold border-2 border-dashed border-paper/30 rounded-[2.5rem]">尚未有花費紀錄</div>
+          <div className="py-16 text-center text-[var(--trip-text)]/40 italic text-sm font-bold border-2 border-dashed border-[var(--trip-primary)]/30 rounded-[2.5rem]">尚未有花費紀錄</div>
         ) : (
           expenses
           .filter(exp => exp.currency === activeCurrency)
@@ -563,19 +563,19 @@ const settlement: Settlement = {
             return (
               <div key={exp.id} onClick={() => { setSelectedExpense(exp); setShowDetail(true); }} className="p-5 rounded-[2rem] border border-black/5 flex justify-between items-center shadow-md active:scale-98 transition-all cursor-pointer" style={{ backgroundColor: 'var(--trip-surface)' }}>
                 <div className="flex items-center gap-4">
-                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-sm ${CATEGORY_COLORS[exp.category] || 'bg-sage'}`}>
+                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-sm ${CATEGORY_COLORS[exp.category] || 'bg-[var(--trip-primary)]'}`}>
                     <i className={`fa-solid ${getCategoryIcon(exp.category)} text-lg`}></i>
                   </div>
                   <div>
                     <h4 className="font-bold text-[var(--trip-text)] text-base tracking-tight">{exp.note || '旅途支出'}</h4>
-                    <p className="text-[9px] font-bold text-earth-dark uppercase mt-1 tracking-widest">
+                    <p className="text-[9px] font-bold text-[var(--trip-text)] uppercase mt-1 tracking-widest">
                       {members.find(m => m.id === exp.payerId)?.name || '未知'} 已支付
                     </p>
                   </div>
                 </div>
                 <div className="text-right">
                   <div className="font-bold text-[var(--trip-text)] text-base">{exp.currency} {(exp.amount || 0).toLocaleString()}</div>
-                  <div className={`text-[8px] font-bold mt-1 px-2 py-0.5 rounded-full inline-block ${isFullSplit ? 'bg-[var(--trip-primary)]/10 text-[var(--trip-primary)]' : 'bg-paper/20 text-earth-dark/60'}`}>
+                  <div className={`text-[8px] font-bold mt-1 px-2 py-0.5 rounded-full inline-block ${isFullSplit ? 'bg-[var(--trip-primary)]/10 text-[var(--trip-primary)]' : 'bg-[var(--trip-background)]/20 text-[var(--trip-text)]/60'}`}>
                     {isFullSplit ? '全體分攤' : `分攤 ${exp.splitWith.length} 人`}
                   </div>
                 </div>
@@ -589,7 +589,7 @@ const settlement: Settlement = {
         <div className="space-y-6 pb-4">
           <div className="flex justify-between items-center px-1">
             <div className="flex flex-col">
-              <span className="text-[10px] font-bold text-earth-dark/40 uppercase tracking-widest">當前視角</span>
+              <span className="text-[10px] font-bold text-[var(--trip-text)]/40 uppercase tracking-widest">當前視角</span>
               <span className="text-sm font-bold text-[var(--trip-primary)]">
                 {analysisMemberId === 'TEAM' ? '全團體總支出' : `${members.find(m => m.id === analysisMemberId)?.name} 的個人支出`}
               </span>
@@ -599,12 +599,12 @@ const settlement: Settlement = {
                 <i className="fa-solid fa-user-gear text-sm"></i>
               </button>
              <div className="absolute right-0 top-12 bg-[var(--trip-surface)] rounded-2xl shadow-2xl border border-[var(--trip-primary)]/20 p-2 z-50 min-w-[120px] opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-all scale-95 group-hover:scale-100">
-  <button onClick={() => { setAnalysisMemberId('TEAM'); setDrillDownCategory(null); }} className={`w-full text-left px-4 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest mb-1 ${analysisMemberId === 'TEAM' ? 'bg-[var(--trip-primary)] text-white' : 'hover:bg-paper/10 text-[var(--trip-text)]'}`}>
+  <button onClick={() => { setAnalysisMemberId('TEAM'); setDrillDownCategory(null); }} className={`w-full text-left px-4 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest mb-1 ${analysisMemberId === 'TEAM' ? 'bg-[var(--trip-primary)] text-white' : 'hover:bg-[var(--trip-background)]/10 text-[var(--trip-text)]'}`}>
     <i className="fa-solid fa-users mr-2"></i> 團體
   </button>
 
   {members.map(m => (
-    <button key={m.id} onClick={() => { setAnalysisMemberId(m.id); setDrillDownCategory(null); }} className={`w-full text-left px-4 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 ${analysisMemberId === m.id ? 'bg-[var(--trip-primary)] text-white' : 'hover:bg-paper/10 text-[var(--trip-text)]'}`}>
+    <button key={m.id} onClick={() => { setAnalysisMemberId(m.id); setDrillDownCategory(null); }} className={`w-full text-left px-4 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 ${analysisMemberId === m.id ? 'bg-[var(--trip-primary)] text-white' : 'hover:bg-[var(--trip-background)]/10 text-[var(--trip-text)]'}`}>
       <img src={m.avatar} className="w-4 h-4 rounded-full" alt="" /> {m.name}
     </button>
   ))}
@@ -621,13 +621,13 @@ const settlement: Settlement = {
     }))}
   />
 
-  <span className="mt-2 text-[9px] text-earth-dark/40 italic">
+  <span className="mt-2 text-[9px] text-[var(--trip-text)]/40 italic">
     * 分析金額已統一換算為台幣顯示
   </span>
 </div>
           <div className="space-y-2 max-h-[300px] overflow-y-auto no-scrollbar pr-1">
             {analysisData.chartData.length === 0 ? (
-              <div className="py-12 text-center text-earth-dark/30 italic text-[11px] font-bold">目前暫無相關支出數據</div>
+              <div className="py-12 text-center text-[var(--trip-text)]/30 italic text-[11px] font-bold">目前暫無相關支出數據</div>
             ) : (
               analysisData.chartData.map(cat => (
                 <div key={cat.id} className="space-y-2">
@@ -638,14 +638,14 @@ const settlement: Settlement = {
                       </div>
                       <div className="flex flex-col">
                         <span className="text-xs font-bold text-[var(--trip-text)]">{cat.label}</span>
-                        <span className="text-[9px] font-bold text-earth-dark/60">{cat.percentage}% 佔比</span>
+                        <span className="text-[9px] font-bold text-[var(--trip-text)]/60">{cat.percentage}% 佔比</span>
                       </div>
                     </div>
                     <div className="text-right">
                       <div className="text-xs font-bold text-[var(--trip-text)]">
                         NT$ {cat.value.toLocaleString()}
                       </div>
-                      <div className="text-[8px] font-bold text-earth-dark/40 uppercase tracking-widest">{cat.items.length} 筆明細</div>
+                      <div className="text-[8px] font-bold text-[var(--trip-text)]/40 uppercase tracking-widest">{cat.items.length} 筆明細</div>
                     </div>
                   </div>
                   {drillDownCategory === cat.id && (
@@ -654,7 +654,7 @@ const settlement: Settlement = {
                         <div key={item.id} className="bg-[var(--trip-background)] p-3 rounded-xl border border-[var(--trip-primary)]/20 flex justify-between items-center text-[10px] font-bold">
                           <div className="flex flex-col">
                             <span className="text-[var(--trip-text)]">{item.note || '旅途支出'}</span>
-                            <span className="text-earth-dark/50 text-[8px] uppercase tracking-widest">{item.date}</span>
+                            <span className="text-[var(--trip-text)]/50 text-[8px] uppercase tracking-widest">{item.date}</span>
                           </div>
                           <div className="text-right">
                             <div className="text-[var(--trip-text)]">
@@ -678,8 +678,8 @@ const settlement: Settlement = {
                                             rounded-full
                                             text-[8px]
                                             font-bold
-                                            bg-paper/40
-                                            text-earth-dark/60
+                                            bg-[var(--trip-background)]/40
+                                            text-[var(--trip-text)]/60
                                             tracking-tight
                                           ">
                                             ≈
@@ -693,7 +693,7 @@ const settlement: Settlement = {
                                   );
                                 })()}
                             </div>
-                            <div className="text-[7px] text-earth-dark/40">{item.currency} {item.amount.toLocaleString()}</div>
+                            <div className="text-[7px] text-[var(--trip-text)]/40">{item.currency} {item.amount.toLocaleString()}</div>
                           </div>
                         </div>
                       ))}
@@ -709,7 +709,7 @@ const settlement: Settlement = {
 
       <Modal isOpen={showCalculator} onClose={() => setShowCalculator(false)} title="匯率換算計算機">
         <div className="space-y-5 pb-2">
-          <div className="text-center"><span className="text-[9px] font-bold text-earth-dark/40 uppercase tracking-widest">匯率最後更新: {lastSyncTime || '正在同步...'}</span></div>
+          <div className="text-center"><span className="text-[9px] font-bold text-[var(--trip-text)]/40 uppercase tracking-widest">匯率最後更新: {lastSyncTime || '正在同步...'}</span></div>
           <div className="bg-[var(--trip-background)] p-5 rounded-4xl border border-[var(--trip-primary)]/20 relative shadow-md">
              <div className="flex items-center justify-between gap-3">
                <div className="flex-1 flex flex-col">
@@ -721,7 +721,7 @@ const settlement: Settlement = {
                       >
                         {Object.keys(currencyRates).map(c => <option key={c} value={c}>{c}</option>)}
                       </select>
-                    <span className="text-[8px] font-bold text-earth-dark/60">輸入</span>
+                    <span className="text-[8px] font-bold text-[var(--trip-text)]/60">輸入</span>
                   </div>
                   <div className="text-2xl font-bold text-[var(--trip-primary)] truncate pr-2">{calcDisplay}</div>
                </div>
@@ -733,7 +733,7 @@ const settlement: Settlement = {
                   </button>
                <div className="flex-1 flex flex-col text-right">
                   <div className="flex items-center justify-end gap-2 mb-2">
-                    <span className="text-[8px] font-bold text-earth-dark/60">換算</span>
+                    <span className="text-[8px] font-bold text-[var(--trip-text)]/60">換算</span>
                     <select
   value={calcTargetCurrency}
   onChange={(e) => setCalcTargetCurrency(e.target.value)}
@@ -750,8 +750,8 @@ const settlement: Settlement = {
              </div>
           </div>
           <div className="grid grid-cols-4 gap-2.5">
-            <button onClick={() => setCalcDisplay('0')} className="h-14 rounded-2xl bg-stamp/60 text-white font-bold text-base shadow-sm">AC</button>
-            <button onClick={handleCalcBack} className="h-14 rounded-2xl bg-stamp/60 text-white font-bold text-base shadow-sm"><i className="fa-solid fa-delete-left"></i></button>
+            <button onClick={() => setCalcDisplay('0')} className="h-14 rounded-2xl bg-[var(--trip-accent)]/60 text-white font-bold text-base shadow-sm">AC</button>
+            <button onClick={handleCalcBack} className="h-14 rounded-2xl bg-[var(--trip-accent)]/60 text-white font-bold text-base shadow-sm"><i className="fa-solid fa-delete-left"></i></button>
             <button onClick={() => handleCalcOp('÷')} className="h-14 rounded-2xl bg-[var(--trip-primary)]/15 text-[var(--trip-primary)] font-bold text-xl shadow-sm">÷</button>
             <button onClick={() => handleCalcOp('×')} className="h-14 rounded-2xl bg-[var(--trip-primary)]/15 text-[var(--trip-primary)] font-bold text-xl shadow-sm">×</button>
             {['7','8','9','-'].map(k => (
@@ -775,7 +775,7 @@ const settlement: Settlement = {
       <Modal isOpen={showRateManager} onClose={() => setShowRateManager(false)} title="匯率管理設定">
         <div className="space-y-6 pb-4">
           <div className="flex justify-between items-center px-1">
-            <span className="text-[10px] font-bold text-earth-dark/60 uppercase tracking-widest">目前匯率清單</span>
+            <span className="text-[10px] font-bold text-[var(--trip-text)]/60 uppercase tracking-widest">目前匯率清單</span>
             <button onClick={syncRates} disabled={isSyncing} className={`text-[10px] font-bold text-[var(--trip-primary)] flex items-center gap-1.5 ${isSyncing ? 'opacity-50' : ''}`}>
               <i className={`fa-solid fa-arrows-rotate ${isSyncing ? 'animate-spin' : ''}`}></i>
               {isSyncing ? '正在同步...' : '同步最新'}
@@ -785,7 +785,7 @@ const settlement: Settlement = {
             {(Object.entries(currencyRates) as [string, number][]).map(([code, rate]) => (
               <div key={code} className="bg-[var(--trip-surface)] p-3.5 rounded-2xl border border-[var(--trip-primary)]/20 flex justify-between items-center shadow-sm">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-paper/10 flex items-center justify-center font-bold text-[var(--trip-primary)] text-[11px]">{code}</div>
+                  <div className="w-9 h-9 rounded-xl bg-[var(--trip-background)]/10 flex items-center justify-center font-bold text-[var(--trip-primary)] text-[11px]">{code}</div>
                   <div className="text-xs font-bold text-[var(--trip-primary)] tracking-tight">x {rate.toFixed(4)} TWD</div>
                 </div>
                 {code !== 'TWD' && <button onClick={() => deleteCurrency(code)} className="text-[var(--trip-primary)]/40 hover:text-[var(--trip-primary)] p-2"><i className="fa-solid fa-trash-can text-[11px]"></i></button>}
@@ -793,7 +793,7 @@ const settlement: Settlement = {
             ))}
           </div>
           <div className="bg-[var(--trip-background)] p-4 rounded-3xl border-2 border-dashed border-[var(--trip-primary)]/30 space-y-3 shadow-inner">
-            <div className="text-center"><span className="text-[9px] font-bold text-earth-dark/50 uppercase tracking-widest">新增自定義匯率</span></div>
+            <div className="text-center"><span className="text-[9px] font-bold text-[var(--trip-text)]/50 uppercase tracking-widest">新增自定義匯率</span></div>
             <div className="grid grid-cols-2 gap-3">
               <input
                   type="text"
@@ -823,10 +823,10 @@ const settlement: Settlement = {
     {/* ===== 待處理還款 ===== */}
     <div className="space-y-3">
       <div className="flex justify-between items-center px-1">
-        <span className="text-[10px] font-bold text-earth-dark/40 uppercase tracking-widest">
+        <span className="text-[10px] font-bold text-[var(--trip-text)]/40 uppercase tracking-widest">
           待處理還款
         </span>
-        <span className="text-[10px] font-bold text-earth-dark/30">
+        <span className="text-[10px] font-bold text-[var(--trip-text)]/30">
           點擊標記還清
         </span>
       </div>
@@ -850,7 +850,7 @@ const settlement: Settlement = {
               >
                 <div className="flex flex-col items-center gap-1 w-12">
                   <img src={from?.avatar} className="w-9 h-9 rounded-full border border-[var(--trip-primary)]/20" alt="" />
-                  <span className="text-[9px] font-bold text-earth-dark truncate w-full text-center">
+                  <span className="text-[9px] font-bold text-[var(--trip-text)] truncate w-full text-center">
                     {from?.name}
                   </span>
                 </div>
@@ -859,14 +859,14 @@ const settlement: Settlement = {
                     {activeCurrency} {Math.round(rep.amount).toLocaleString()}
                   </div>
                   <div className="flex items-center justify-center opacity-30">
-                    <div className="h-[1.5px] bg-paper flex-1"></div>
+                    <div className="h-[1.5px] bg-[var(--trip-background)] flex-1"></div>
                     <i className="fa-solid fa-chevron-right text-[7px] mx-1"></i>
-                    <div className="h-[1.5px] bg-paper flex-1"></div>
+                    <div className="h-[1.5px] bg-[var(--trip-background)] flex-1"></div>
                   </div>
                 </div>
                 <div className="flex flex-col items-center gap-1 w-12">
                   <img src={to?.avatar} className="w-9 h-9 rounded-full border border-[var(--trip-primary)]/20" alt="" />
-                  <span className="text-[9px] font-bold text-earth-dark truncate w-full text-center">
+                  <span className="text-[9px] font-bold text-[var(--trip-text)] truncate w-full text-center">
                     {to?.name}
                   </span>
                 </div>
@@ -880,13 +880,13 @@ const settlement: Settlement = {
     {/* ===== 已完成紀錄 ===== */}
     <div className="pt-4">
       <div className="flex justify-between items-center px-1 mb-2">
-        <span className="text-[10px] font-bold text-earth-dark/40 uppercase tracking-widest">
+        <span className="text-[10px] font-bold text-[var(--trip-text)]/40 uppercase tracking-widest">
           已完成紀錄（點擊可撤銷）
         </span>
       </div>
 
       {settlements.length === 0 ? (
-        <div className="py-6 text-center text-[10px] font-bold text-earth-dark/20 italic">
+        <div className="py-6 text-center text-[10px] font-bold text-[var(--trip-text)]/20 italic">
           尚無歷史紀錄
         </div>
       ) : (
@@ -904,14 +904,14 @@ const settlement: Settlement = {
                   className="bg-[var(--trip-background)] py-2.5 px-4 rounded-[1.75rem] border border-[var(--trip-primary)]/20 flex items-center justify-between active:scale-95 transition-all cursor-pointer opacity-90"
                 >
                   <div className="flex flex-col items-center gap-1 w-10">
-                    <img src={from?.avatar} className="w-7 h-7 rounded-full border border-white/50 grayscale opacity-40" alt="" />
-                    <span className="text-[8px] font-bold text-earth-dark/40">
+                    <img src={from?.avatar} className="w-7 h-7 rounded-full border border-[var(--trip-primary)]/20 grayscale opacity-40" alt="" />
+                    <span className="text-[8px] font-bold text-[var(--trip-text)]/40">
                       {from?.name}
                     </span>
                   </div>
 
                   <div className="flex-1 text-center flex flex-col items-center justify-center">
-                    <div className="text-[11px] font-bold text-earth-dark/30 line-through mb-0.5">
+                    <div className="text-[11px] font-bold text-[var(--trip-text)]/30 line-through mb-0.5">
                       {activeCurrency} {Math.round(r.amount).toLocaleString()}
                     </div>
                     <div className="bg-[var(--trip-primary)]/10 px-3 py-0.5 rounded-full text-[8px] font-bold text-[var(--trip-primary)] uppercase tracking-widest">
@@ -920,8 +920,8 @@ const settlement: Settlement = {
                   </div>
 
                   <div className="flex flex-col items-center gap-1 w-10">
-                    <img src={to?.avatar} className="w-7 h-7 rounded-full border border-white/50 grayscale opacity-40" alt="" />
-                    <span className="text-[8px] font-bold text-earth-dark/40">
+                    <img src={to?.avatar} className="w-7 h-7 rounded-full border border-[var(--trip-primary)]/20 grayscale opacity-40" alt="" />
+                    <span className="text-[8px] font-bold text-[var(--trip-text)]/40">
                       {to?.name}
                     </span>
                   </div>
@@ -946,7 +946,7 @@ const settlement: Settlement = {
 
       <Modal isOpen={showAdd || showEdit} onClose={() => { setShowAdd(false); setShowEdit(false); }} title={showEdit ? "修改支出內容" : "記帳一筆支出"}>
         <div className="space-y-5 pb-6 overflow-x-hidden">
-          <hr className="border-paper/30 -mx-6 mb-2" />
+          <hr className="border-[var(--trip-primary)]/30 -mx-6 mb-2" />
           <div className="flex gap-2 bg-[var(--trip-background)] border border-[var(--trip-primary)]/30 rounded-2xl p-1.5 shadow-sm">
              <select value={formData.currency} onChange={(e) => setFormData({...formData, currency: e.target.value})} className="bg-cream/40 px-4 rounded-xl font-bold text-[var(--trip-text)] text-xs outline-none">
                 {Object.keys(currencyRates).map(c => <option key={c} value={c}>{c}</option>)}
@@ -964,7 +964,7 @@ const settlement: Settlement = {
             <div className="w-full h-14 bg-[var(--trip-background)] border border-[var(--trip-primary)]/30 rounded-2xl flex items-center justify-center font-bold text-[var(--trip-text)] text-base">{formatDateDisplay(formData.date)}</div>
           </div>
           <div className="space-y-3">
-            <label className="text-[10px] font-bold text-earth-dark/60 uppercase tracking-widest px-1">誰付錢？</label>
+            <label className="text-[10px] font-bold text-[var(--trip-text)]/60 uppercase tracking-widest px-1">誰付錢？</label>
             <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
               {members.map(m => (
                 <div key={m.id} onClick={() => setFormData({...formData, payerId: m.id})} className={`flex-shrink-0 flex items-center gap-3 px-4 py-3 rounded-2xl border-2 transition-all cursor-pointer min-w-[120px] ${formData.payerId === m.id ? 'bg-[var(--trip-surface)] border-[var(--trip-primary)] shadow-md' : 'bg-[var(--trip-background)] border-[var(--trip-primary)]/20 opacity-60'}`}>
@@ -980,7 +980,7 @@ const settlement: Settlement = {
           </div>
           <div className="space-y-3">
             <div className="flex justify-between items-center px-1">
-              <label className="text-[10px] font-bold text-earth-dark/60 uppercase tracking-widest">分攤成員</label>
+              <label className="text-[10px] font-bold text-[var(--trip-text)]/60 uppercase tracking-widest">分攤成員</label>
               <button onClick={() => setFormData({...formData, splitWith: members.map(m => m.id)})} className="text-[10px] font-bold text-[var(--trip-primary)] underline">快速全選</button>
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -1038,7 +1038,7 @@ const settlement: Settlement = {
                 </div>
                 <div>
                   <h3 className="text-xl font-bold text-[var(--trip-text)] leading-tight">{selectedExpense.note || '旅途支出'}</h3>
-                  <p className="text-[10px] font-bold text-earth-dark/60 uppercase tracking-widest mt-1">{formatDateDisplay(selectedExpense.date)}</p>
+                  <p className="text-[10px] font-bold text-[var(--trip-text)]/60 uppercase tracking-widest mt-1">{formatDateDisplay(selectedExpense.date)}</p>
                 </div>
               </div>
               <div className="text-right"><div className="text-2xl font-bold text-[var(--trip-text)]">{selectedExpense.currency} {selectedExpense.amount.toLocaleString()}</div></div>
@@ -1048,27 +1048,27 @@ const settlement: Settlement = {
               className="p-6 rounded-[2.5rem] border border-black/5 shadow-sm space-y-4 flex-shrink-0"
               style={{ backgroundColor: 'var(--trip-surface)' }}
             >
-              <div className="flex justify-between items-center border-b border-paper/10 pb-3">
-                <span className="text-[10px] font-bold text-earth-dark/60 uppercase tracking-widest">代墊付款人</span>
+              <div className="flex justify-between items-center border-b border-[var(--trip-primary)]/10 pb-3">
+                <span className="text-[10px] font-bold text-[var(--trip-text)]/60 uppercase tracking-widest">代墊付款人</span>
                 <div className="flex items-center gap-2"><span className="text-sm font-bold text-[var(--trip-text)]">{members.find(m => m.id === selectedExpense.payerId)?.name || '未知'}</span><img src={members.find(m => m.id === selectedExpense.payerId)?.avatar} className="w-8 h-8 rounded-full shadow-sm" alt="" /></div>
               </div>
               <div className="space-y-3 pt-1">
-                <div className="flex justify-between items-center px-1"><span className="text-[10px] font-bold text-earth-dark/60 uppercase tracking-widest">分攤細節</span><span className="text-[10px] font-bold text-earth-dark/60">狀態</span></div>
+                <div className="flex justify-between items-center px-1"><span className="text-[10px] font-bold text-[var(--trip-text)]/60 uppercase tracking-widest">分攤細節</span><span className="text-[10px] font-bold text-[var(--trip-text)]/60">狀態</span></div>
                 <div className="space-y-2">
                   {selectedExpense.splitWith.map(id => {
                     const m = members.find(mem => mem.id === id);
                     const isPayer = id === selectedExpense.payerId;
                     const isSettled = isMemberSettledForExpense(selectedExpense.id, id);
                     const isCurrentlyZeroDebt = !isSettled && currentBalances[id] >= -0.1;
-                    const mutedStatusClass ="bg-[var(--trip-surface)]/40 px-3 py-1.5 rounded-full text-[9px] font-bold text-earth-dark/40 border border-paper/10";
+                    const mutedStatusClass ="bg-[var(--trip-surface)]/40 px-3 py-1.5 rounded-full text-[9px] font-bold text-[var(--trip-text)]/40 border border-[var(--trip-primary)]/10";
                     const shareTwd =selectedExpense.amount / selectedExpense.splitWith.length;
                     return (
-                      <div key={id} className={`flex justify-between items-center p-4 rounded-[1.75rem] border-2 transition-all ${isPayer ? 'bg-paper/5 border-paper/20' : (isSettled || isCurrentlyZeroDebt) ? 'bg-[var(--trip-surface)]/40 border-paper/10 opacity-60' : 'bg-[var(--trip-surface)] border-paper/10 shadow-sm'}`}>
+                      <div key={id} className={`flex justify-between items-center p-4 rounded-[1.75rem] border-2 transition-all ${isPayer ? 'bg-[var(--trip-background)]/5 border-[var(--trip-primary)]/20' : (isSettled || isCurrentlyZeroDebt) ? 'bg-[var(--trip-surface)]/40 border-[var(--trip-primary)]/10 opacity-60' : 'bg-[var(--trip-surface)] border-[var(--trip-primary)]/10 shadow-sm'}`}>
                         <div className="flex items-center gap-3">
-                          <img src={m?.avatar} className="w-9 h-9 rounded-full border border-paper/20" alt="" />
+                          <img src={m?.avatar} className="w-9 h-9 rounded-full border border-[var(--trip-primary)]/20" alt="" />
                           <div className="flex flex-col">
                             <span className="text-xs font-bold text-[var(--trip-text)]">{m?.name}</span>
-                            <span className="text-[9px] font-bold text-earth-dark/60">
+                            <span className="text-[9px] font-bold text-[var(--trip-text)]/60">
                               應付 {selectedExpense.currency} {shareTwd.toLocaleString()}
                             </span>
                           </div>
@@ -1079,7 +1079,7 @@ const settlement: Settlement = {
                               ) : isSettled ? (
                                 <button
                                   onClick={() => toggleMemberSettled(selectedExpense, id)}
-                                  className="bg-paper/20 px-3 py-1.5 rounded-full text-[9px] font-bold text-earth-dark"
+                                  className="bg-[var(--trip-background)]/20 px-3 py-1.5 rounded-full text-[9px] font-bold text-[var(--trip-text)]"
                                 >
                                   已結清
                                 </button>
