@@ -462,25 +462,92 @@ const renderChecklist = () => {
         ))}
       </div>
 
-      {activeTab === 'todo' && (
-        <div className="space-y-4">
-          <NordicButton onClick={() => setShowAddTodo(true)} className="w-full h-14 bg-stamp border-none text-xs uppercase tracking-[0.2em] font-bold shadow-xl"><i className="fa-solid fa-plus mr-2"></i> 新增團隊待辦</NordicButton>
-          <div className="space-y-3">
-            {todos.length > 0 ? todos.map(item => (
-              <div key={item.id} className="bg-white py-3 px-5 rounded-[1.5rem] border border-paper/30 flex items-center justify-between shadow-md animate-in fade-in slide-in-from-left-2 duration-300">
-                <div onClick={() => updatePlanningCloud('todos', todos.map(t => t.id === item.id ? {...t, completed: !t.completed} : t))} className="flex items-center gap-4 flex-grow cursor-pointer">
-                  <div className={`w-7 h-7 rounded-xl border-2 flex items-center justify-center flex-shrink-0 transition-all ${item.completed ? 'bg-sage border-sage' : 'border-paper/60'}`}>{item.completed && <i className="fa-solid fa-check text-white text-xs"></i>}</div>
-                  <div className="flex flex-col">
-                    <span className={`font-bold text-base tracking-tight ${item.completed ? 'line-through opacity-40 text-sage' : 'text-sage'}`}>{item.text}</span>
-                    <span className="text-[9px] font-bold text-earth-dark/50 uppercase tracking-[0.15em] mt-1">{item.assignedTo === 'ALL' ? '全體成員' : (members.find(m => m.id === item.assignedTo)?.name || '未知')}</span>
-                  </div>
-                </div>
-                <button onClick={() => deleteTodo(item.id)} className="w-10 h-10 flex items-center justify-center text-earth-dark/20 hover:text-stamp transition-all"><i className="fa-solid fa-trash-can text-sm"></i></button>
-              </div>
-            )) : <div className="py-24 text-center border-2 border-dashed border-paper/30 rounded-[3rem] bg-white/10"><p className="text-xs text-earth-dark/20 font-bold uppercase tracking-[0.2em] italic">目前尚無待辦事項</p></div>}
+      
+{activeTab === 'todo' && (
+  <div className="space-y-4">
+    <NordicButton
+      onClick={() => setShowAddTodo(true)}
+      className="w-full h-14 bg-[var(--trip-primary)] text-[var(--trip-surface)] border-none text-xs uppercase tracking-[0.2em] font-bold shadow-xl"
+    >
+      <i className="fa-solid fa-plus mr-2"></i> 新增團隊待辦
+    </NordicButton>
+
+    <div className="space-y-3">
+      {todos.length > 0 ? todos.map(item => (
+        <div
+          key={item.id}
+          className="py-3 px-5 rounded-[1.5rem] border flex items-center justify-between shadow-md animate-in fade-in slide-in-from-left-2 duration-300"
+          style={{
+            backgroundColor: 'var(--trip-surface)',
+            borderColor: 'var(--trip-primary)'
+          }}>
+          <div　onClick={() => updatePlanningCloud(
+              'todos',
+              todos.map(t =>
+                t.id === item.id
+                  ? { ...t, completed: !t.completed }
+                  : t
+              )
+            )}
+            className="flex items-center gap-4 flex-grow cursor-pointer"
+          >
+            <div
+              className="w-7 h-7 rounded-xl border-2 flex items-center justify-center flex-shrink-0 transition-all"
+              style={{
+                backgroundColor: item.completed
+                  ? 'var(--trip-primary)'
+                  : 'transparent',
+                borderColor: 'var(--trip-primary)'
+              }} >
+              {item.completed && (
+                <i className="fa-solid fa-check text-white text-xs"></i>
+              )}
+            </div>
+
+            <div className="flex flex-col">
+              <span
+                className={`font-bold text-base tracking-tight transition-all ${
+                  item.completed ? 'line-through opacity-40' : ''
+                }`}
+                style={{ color: 'var(--trip-text)' }}>
+                {item.text}
+              </span>
+
+              <span
+                className="text-[9px] font-bold uppercase tracking-[0.15em] mt-1"
+                style={{ color: 'var(--trip-text)', opacity: 0.55 }}>
+                {item.assignedTo === 'ALL'
+                  ? '全體成員'
+                  : (members.find(m => m.id === item.assignedTo)?.name || '未知')}
+              </span>
+            </div>
           </div>
+
+          <button
+            onClick={() => deleteTodo(item.id)}
+            className="w-10 h-10 flex items-center justify-center transition-all"
+            style={{ color: 'var(--trip-accent)' }}>
+            <i className="fa-solid fa-trash-can text-sm"></i>
+          </button>
+        </div>
+      )) : (
+        <div
+          className="py-24 text-center border-2 border-dashed rounded-[3rem]"
+          style={{
+            borderColor: 'var(--trip-primary)',
+            backgroundColor: 'var(--trip-surface)'
+          }} >
+          <p
+            className="text-xs font-bold uppercase tracking-[0.2em] italic"
+            style={{ color: 'var(--trip-text)', opacity: 0.45 }}>
+            目前尚無待辦事項
+          </p>
         </div>
       )}
+    </div>
+  </div>
+)}
+
 
       {(activeTab === 'packing' || activeTab === 'shopping') && (selectedMemberId ? renderChecklist() : renderMemberSelect())}
 
