@@ -31,8 +31,8 @@ const firebaseConfig = {
   projectId: "fi-travel",
   storageBucket: "fi-travel.firebasestorage.app",
   messagingSenderId: "158292900207",
-  appId: "1:158292900207:web:8370af893d06ca2188109a"
-   measurementId: "G-48QXT2NBKY"
+  appId: "1:158292900207:web:8370af893d06ca2188109a",
+  measurementId: "G-48QXT2NBKY"
 };
 
 // 預設旅行：保留原本的北歐旅行資料
