@@ -147,11 +147,13 @@ const ExpenseView: React.FC<ExpenseViewProps> = ({ members }) => {
   const activeCurrencies = ['TWD', secondaryCurrency];
 
   useEffect(() => {
-    if (!activeCurrencies.includes(activeCurrency)) setActiveCurrency('TWD');
-    if (!activeCurrencies.includes(formData.currency)) setFormData(prev => ({ ...prev, currency: 'TWD' }));
-    if (!activeCurrencies.includes(calcSourceCurrency)) setCalcSourceCurrency('TWD');
-    if (!activeCurrencies.includes(calcTargetCurrency)) setCalcTargetCurrency('TWD');
-  }, [secondaryCurrency]);
+    if (activeCurrency !== 'TWD' && activeCurrency !== secondaryCurrency) setActiveCurrency('TWD');
+    if (formData.currency !== 'TWD' && formData.currency !== secondaryCurrency) {
+      setFormData(prev => ({ ...prev, currency: 'TWD' }));
+    }
+    if (calcSourceCurrency !== 'TWD' && calcSourceCurrency !== secondaryCurrency) setCalcSourceCurrency('TWD');
+    if (calcTargetCurrency !== 'TWD' && calcTargetCurrency !== secondaryCurrency) setCalcTargetCurrency('TWD');
+  }, [secondaryCurrency, activeCurrency, formData.currency, calcSourceCurrency, calcTargetCurrency]);
 
   useEffect(() => {
     setNewCurrencyCode(secondaryCurrency);
@@ -821,7 +823,7 @@ const settlement: Settlement = {
                 className="w-full p-3 bg-[var(--trip-background)] border border-[var(--trip-primary)]/20 rounded-xl font-bold text-[var(--trip-primary)] text-[11px] outline-none shadow-sm"
               />
             </div>
-            <button onClick={handleAddCurrency} className="w-full h-11 bg-[var(--trip-primary)] text-white rounded-xl text-[10px] tracking-widest uppercase font-bold shadow-md">設定本趟旅行幣別</button>
+            <button onClick={handleAddCurrency} disabled={!newCurrencyRate || !Number.isFinite(Number(newCurrencyRate)) || Number(newCurrencyRate) <= 0} className="w-full h-11 bg-[var(--trip-primary)] text-white rounded-xl text-[10px] tracking-widest uppercase font-bold shadow-md disabled:opacity-40">設定本趟旅行幣別</button>
           </div>
           <button onClick={() => setShowRateManager(false)} className="w-full py-3.5 rounded-2xl bg-[var(--trip-surface)] text-[var(--trip-primary)] text-[10px] tracking-[0.2em] uppercase font-bold">返回計算機</button>
         </div>
