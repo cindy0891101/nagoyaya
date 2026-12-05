@@ -377,9 +377,7 @@ expenses.forEach(exp => {
     }
   };
 
-  useEffect(() => {
-    if (showCalculator) syncRates();
-  }, [showCalculator]);
+  // 匯率僅在使用者點擊「同步最新」時更新，保留每趟旅行手動設定的匯率。
 
   const handleSaveExpense = (isEditMode: boolean = false) => {
     if (!formData.amount || !formData.payerId || formData.splitWith.length === 0) return;
@@ -734,7 +732,7 @@ const settlement: Settlement = {
 
       <Modal isOpen={showCalculator} onClose={() => setShowCalculator(false)} title="匯率換算計算機">
         <div className="space-y-5 pb-2">
-          <div className="text-center"><span className="text-[9px] font-bold text-[var(--trip-text)]/40 uppercase tracking-widest">匯率最後更新: {lastSyncTime || '正在同步...'}</span></div>
+          <div className="text-center"><span className="text-[9px] font-bold text-[var(--trip-text)]/40 uppercase tracking-widest">匯率最後更新: {lastSyncTime || '使用已設定匯率'}</span></div>
           <div className="bg-[var(--trip-background)] p-5 rounded-4xl border border-[var(--trip-primary)]/20 relative shadow-md">
              <div className="flex items-center justify-between gap-3">
                <div className="flex-1 flex flex-col">
