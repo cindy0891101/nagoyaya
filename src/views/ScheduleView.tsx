@@ -328,9 +328,9 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
               title={isEditMode ? "鎖定視圖" : "開啟編輯"}
             >
               <FontAwesomeIcon
-                  icon={isEditMode ? FA.faLockOpen : FA.faLock}
-                  className={isEditMode ? 'text-stamp' : 'text-ink/20'}
-                />
+  icon={isEditMode ? FA.faLockOpen : FA.faLock}
+  className={isEditMode ? 'text-[var(--trip-accent)]' : 'text-[var(--trip-text)]/20'}
+/>
             </button>
           )}
         </div>
@@ -441,14 +441,19 @@ const getWeatherIcon = (condition: string, hour: string, temp: number) => {
         )}
         {currentDayData?.items?.length > 0 ? currentDayData.items.map((item, index) => (
           <div key={item.id} className="relative pl-16 pr-4 animate-in fade-in slide-in-from-left-2 duration-300 group">
-            {index < currentDayData.items.length - 1 && <div className="absolute left-[21px] top-1/2 h-[calc(100%+1.5rem)] border-l-2 border-dashed border-paper/60 z-0"></div>}
+            {index < currentDayData.items.length - 1 && <div className="absolute left-[21px] top-1/2 h-[calc(100%+1.5rem)] border-l-2 border-dashed border-[var(--trip-primary)]/60 z-0"></div>}
           <div
               className={`absolute left-0 top-1/2 -translate-y-1/2
+
                 w-12 h-12 rounded-[1.5rem]
-                border-[3px] border-white
+                
+                border-[3px] border-[var(--trip-background)]
+                
                 shadow-lg z-10
+                
                 flex items-center justify-center
-                ${CATEGORY_COLORS[item.category] || 'bg-ink'}`}
+                
+                ${CATEGORY_COLORS[item.category] || 'bg-[var(--trip-primary)]'}`}
             >
               <span className="text-white">
                 {getCategoryIcon(item.category)}
