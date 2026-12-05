@@ -598,31 +598,33 @@ const settlement: Settlement = {
               <button className="w-10 h-10 rounded-full bg-[var(--trip-surface)] shadow-md border border-[var(--trip-primary)]/20 flex items-center justify-center text-[var(--trip-primary)] active:scale-90 transition-all">
                 <i className="fa-solid fa-user-gear text-sm"></i>
               </button>
-              <div className="absolute right-0 top-12 bg-[var(--trip-surface)] rounded-2xl shadow-2xl border border-paper/20 p-2 z-50 min-w-[120px] opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-all scale-95 group-hover:scale-100">
-                <button onClick={() => { setAnalysisMemberId('TEAM'); setDrillDownCategory(null); }} className={`w-full text-left px-4 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest mb-1 ${analysisMemberId === 'TEAM' ? 'bg-[var(--trip-primary)] text-white' : 'hover:bg-paper/10 text-[var(--trip-text)]'}`}>
-                  <i className="fa-solid fa-users mr-2"></i> 團體
-                </button>
-                {members.map(m => (
-                  <button key={m.id} onClick={() => { setAnalysisMemberId(m.id); setDrillDownCategory(null); }} className={`w-full text-left px-4 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 ${analysisMemberId === m.id ? 'bg-[var(--trip-primary)] text-white' : 'hover:bg-paper/10 text-[var(--trip-text)]'}`}>
-                    <img src={m.avatar} className="w-4 h-4 rounded-full" alt="" /> {m.name}
-                  </button>
-                ))}
-              </div>
+             <div className="absolute right-0 top-12 bg-[var(--trip-surface)] rounded-2xl shadow-2xl border border-[var(--trip-primary)]/20 p-2 z-50 min-w-[120px] opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-all scale-95 group-hover:scale-100">
+  <button onClick={() => { setAnalysisMemberId('TEAM'); setDrillDownCategory(null); }} className={`w-full text-left px-4 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest mb-1 ${analysisMemberId === 'TEAM' ? 'bg-[var(--trip-primary)] text-white' : 'hover:bg-paper/10 text-[var(--trip-text)]'}`}>
+    <i className="fa-solid fa-users mr-2"></i> 團體
+  </button>
+
+  {members.map(m => (
+    <button key={m.id} onClick={() => { setAnalysisMemberId(m.id); setDrillDownCategory(null); }} className={`w-full text-left px-4 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 ${analysisMemberId === m.id ? 'bg-[var(--trip-primary)] text-white' : 'hover:bg-paper/10 text-[var(--trip-text)]'}`}>
+      <img src={m.avatar} className="w-4 h-4 rounded-full" alt="" /> {m.name}
+    </button>
+  ))}
+</div>
             </div>
           </div>
-          <div className="flex flex-col items-center py-4 bg-[var(--trip-surface)]/40 rounded-[3rem] border border-paper/20 shadow-inner">
-            <DonutChart
-              currency="NT$"
-              data={analysisData.chartData.map(d => ({
-                label: d.label,
-                value: d.value,
-                color: d.color
-              }))}
-            />
-            <span className="mt-2 text-[9px] text-earth-dark/40 italic">
-                * 分析金額已統一換算為台幣顯示
-              </span>
-          </div>
+          <div className="flex flex-col items-center py-4 bg-[var(--trip-surface)]/40 rounded-[3rem] border border-[var(--trip-primary)]/20 shadow-inner">
+  <DonutChart
+    currency="NT$"
+    data={analysisData.chartData.map(d => ({
+      label: d.label,
+      value: d.value,
+      color: d.color
+    }))}
+  />
+
+  <span className="mt-2 text-[9px] text-earth-dark/40 italic">
+    * 分析金額已統一換算為台幣顯示
+  </span>
+</div>
           <div className="space-y-2 max-h-[300px] overflow-y-auto no-scrollbar pr-1">
             {analysisData.chartData.length === 0 ? (
               <div className="py-12 text-center text-earth-dark/30 italic text-[11px] font-bold">目前暫無相關支出數據</div>
@@ -712,20 +714,33 @@ const settlement: Settlement = {
              <div className="flex items-center justify-between gap-3">
                <div className="flex-1 flex flex-col">
                   <div className="flex items-center gap-2 mb-2">
-                    <select value={calcSourceCurrency} onChange={(e) => setCalcSourceCurrency(e.target.value)} className="bg-[var(--trip-surface)] px-3 py-1.5 rounded-xl text-[11px] font-bold text-[var(--trip-primary)] outline-none shadow-sm border border-paper/30">
-                      {Object.keys(currencyRates).map(c => <option key={c} value={c}>{c}</option>)}
-                    </select>
+                    <select
+                        value={calcSourceCurrency}
+                        onChange={(e) => setCalcSourceCurrency(e.target.value)}
+                        className="bg-[var(--trip-surface)] px-3 py-1.5 rounded-xl text-[11px] font-bold text-[var(--trip-primary)] outline-none shadow-sm border border-[var(--trip-primary)]/20"
+                      >
+                        {Object.keys(currencyRates).map(c => <option key={c} value={c}>{c}</option>)}
+                      </select>
                     <span className="text-[8px] font-bold text-earth-dark/60">輸入</span>
                   </div>
                   <div className="text-2xl font-bold text-[var(--trip-primary)] truncate pr-2">{calcDisplay}</div>
                </div>
-               <button onClick={handleCalcSwap} className="w-9 h-9 rounded-full bg-[var(--trip-surface)] shadow-md flex items-center justify-center text-[var(--trip-primary)] z-10 border border-paper/20"><i className="fa-solid fa-arrows-rotate text-xs"></i></button>
+               <button
+                    onClick={handleCalcSwap}
+                    className="w-9 h-9 rounded-full bg-[var(--trip-surface)] shadow-md flex items-center justify-center text-[var(--trip-primary)] z-10 border border-[var(--trip-primary)]/20"
+                  >
+                    <i className="fa-solid fa-arrows-rotate text-xs"></i>
+                  </button>
                <div className="flex-1 flex flex-col text-right">
                   <div className="flex items-center justify-end gap-2 mb-2">
                     <span className="text-[8px] font-bold text-earth-dark/60">換算</span>
-                    <select value={calcTargetCurrency} onChange={(e) => setCalcTargetCurrency(e.target.value)} className="bg-[var(--trip-surface)] px-3 py-1.5 rounded-xl text-[11px] font-bold text-[var(--trip-primary)] outline-none shadow-sm border border-paper/30">
-                      {Object.keys(currencyRates).map(c => <option key={c} value={c}>{c}</option>)}
-                    </select>
+                    <select
+  value={calcTargetCurrency}
+  onChange={(e) => setCalcTargetCurrency(e.target.value)}
+  className="bg-[var(--trip-surface)] px-3 py-1.5 rounded-xl text-[11px] font-bold text-[var(--trip-primary)] outline-none shadow-sm border border-[var(--trip-primary)]/20"
+>
+  {Object.keys(currencyRates).map(c => <option key={c} value={c}>{c}</option>)}
+</select>
                   </div>
                   <div className="flex items-end justify-end gap-1.5">
                     <span className="text-xs font-bold text-[var(--trip-primary)]/50 pb-0.5">≈</span>
@@ -780,8 +795,20 @@ const settlement: Settlement = {
           <div className="bg-[var(--trip-background)] p-4 rounded-3xl border-2 border-dashed border-[var(--trip-primary)]/30 space-y-3 shadow-inner">
             <div className="text-center"><span className="text-[9px] font-bold text-earth-dark/50 uppercase tracking-widest">新增自定義匯率</span></div>
             <div className="grid grid-cols-2 gap-3">
-              <input type="text" placeholder="代碼 (JPY)" value={newCurrencyCode} onChange={(e) => setNewCurrencyCode(e.target.value.toUpperCase())} className="w-full p-3 bg-[var(--trip-background)] border border-paper/30 rounded-xl font-bold text-[var(--trip-primary)] text-[11px] outline-none shadow-sm" />
-              <input type="number" placeholder="對台幣匯率" value={newCurrencyRate} onChange={(e) => setNewCurrencyRate(e.target.value)} className="w-full p-3 bg-[var(--trip-background)] border border-paper/30 rounded-xl font-bold text-[var(--trip-primary)] text-[11px] outline-none shadow-sm" />
+              <input
+                  type="text"
+                  placeholder="代碼 (JPY)"
+                  value={newCurrencyCode}
+                  onChange={(e) => setNewCurrencyCode(e.target.value.toUpperCase())}
+                  className="w-full p-3 bg-[var(--trip-background)] border border-[var(--trip-primary)]/20 rounded-xl font-bold text-[var(--trip-primary)] text-[11px] outline-none shadow-sm"
+                />
+             <input
+                type="number"
+                placeholder="對台幣匯率"
+                value={newCurrencyRate}
+                onChange={(e) => setNewCurrencyRate(e.target.value)}
+                className="w-full p-3 bg-[var(--trip-background)] border border-[var(--trip-primary)]/20 rounded-xl font-bold text-[var(--trip-primary)] text-[11px] outline-none shadow-sm"
+              />
             </div>
             <button onClick={handleAddCurrency} className="w-full h-11 bg-[var(--trip-primary)] text-white rounded-xl text-[10px] tracking-widest uppercase font-bold shadow-md">確認新增匯率</button>
           </div>
@@ -941,7 +968,11 @@ const settlement: Settlement = {
             <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
               {members.map(m => (
                 <div key={m.id} onClick={() => setFormData({...formData, payerId: m.id})} className={`flex-shrink-0 flex items-center gap-3 px-4 py-3 rounded-2xl border-2 transition-all cursor-pointer min-w-[120px] ${formData.payerId === m.id ? 'bg-[var(--trip-surface)] border-[var(--trip-primary)] shadow-md' : 'bg-[var(--trip-background)] border-[var(--trip-primary)]/20 opacity-60'}`}>
-                  <img src={m.avatar} className="w-8 h-8 rounded-full object-cover border border-paper/20" alt="" />
+                  <img
+                    src={m.avatar}
+                    className="w-8 h-8 rounded-full object-cover border border-[var(--trip-primary)]/20"
+                    alt=""
+                  />
                   <span className="text-xs font-bold text-[var(--trip-text)]">{m.name}</span>
                 </div>
               ))}
@@ -955,7 +986,9 @@ const settlement: Settlement = {
             <div className="grid grid-cols-2 gap-3">
               {members.map(m => (
                 <div key={m.id} onClick={() => setFormData(prev => ({ ...prev, splitWith: prev.splitWith.includes(m.id) ? prev.splitWith.filter(id => id !== m.id) : [...prev.splitWith, m.id] }))} className={`flex items-center gap-3 p-3 rounded-2xl border-2 transition-all cursor-pointer ${formData.splitWith.includes(m.id) ? 'bg-[var(--trip-surface)] border-[var(--trip-primary)] shadow-sm' : 'bg-[var(--trip-background)] border-[var(--trip-primary)]/20 opacity-60'}`}>
-                  <div className={`w-5 h-5 rounded-lg border-2 flex items-center justify-center ${formData.splitWith.includes(m.id) ? 'bg-[var(--trip-primary)] border-[var(--trip-primary)]' : 'border-paper'}`}>
+                  <div className={`w-5 h-5 rounded-lg border-2 flex items-center justify-center ${formData.splitWith.includes(m.id) ? 'bg-[var(--trip-primary)] border-[var(--trip-primary)]' : 'border-[var(--trip-primary)]/40'}`}>
+                      {formData.splitWith.includes(m.id) && <i className="fa-solid fa-check text-[10px] text-white"></i>}
+                    </div>
                      {formData.splitWith.includes(m.id) && <i className="fa-solid fa-check text-[10px] text-white"></i>}
                   </div>
                   <img src={m.avatar} className="w-7 h-7 rounded-full object-cover" alt="" />
