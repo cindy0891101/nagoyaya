@@ -108,7 +108,16 @@ const ExpenseView: React.FC<ExpenseViewProps> = ({ members }) => {
     const unsubExp = dbService.subscribeField('expenses', (data) => setExpenses(data || []));
     const unsubSettle = dbService.subscribeField('settlements',(data) => setSettlements(data || []));
     const unsubRates = dbService.subscribeField('currencyRates', (data) => {
-      if (data && typeof data === 'object') setCurrencyRates(data as Record<string, number>);
+      if (data && typeof data === 'object') {
+        const rates = data as Record<string, number>;
+        setCurrencyRates(rates);
+        const available = Object.keys(rates).filter(code => code !== 'TWD');
+        setSecondaryCurrency(current =>
+          available.includes(current)
+            ? current
+            : (available.includes('EUR') ? 'EUR' : available[0] || 'EUR')
+        );
+      }
     });
     const unsubCurrency = dbService.subscribeField('secondaryCurrency', (data) => {
       if (typeof data === 'string' && data.trim()) setSecondaryCurrency(data);
@@ -148,12 +157,12 @@ const ExpenseView: React.FC<ExpenseViewProps> = ({ members }) => {
 
   useEffect(() => {
     if (activeCurrency !== 'TWD' && activeCurrency !== secondaryCurrency) setActiveCurrency('TWD');
-    if (formData.currency !== 'TWD' && formData.currency !== secondaryCurrency) {
+    if (showAdd && !showEdit && formData.currency !== 'TWD' && formData.currency !== secondaryCurrency) {
       setFormData(prev => ({ ...prev, currency: 'TWD' }));
     }
     if (calcSourceCurrency !== 'TWD' && calcSourceCurrency !== secondaryCurrency) setCalcSourceCurrency('TWD');
     if (calcTargetCurrency !== 'TWD' && calcTargetCurrency !== secondaryCurrency) setCalcTargetCurrency('TWD');
-  }, [secondaryCurrency, activeCurrency, formData.currency, calcSourceCurrency, calcTargetCurrency]);
+  }, [secondaryCurrency, activeCurrency, formData.currency, calcSourceCurrency, calcTargetCurrency, showAdd, showEdit]);
 
   useEffect(() => {
     setNewCurrencyCode(secondaryCurrency);
