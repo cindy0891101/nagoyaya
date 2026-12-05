@@ -117,7 +117,7 @@ const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
               />
             
               {/* 相機 icon（只顯示） */}
-              <div className="absolute bottom-0 right-0 bg-[var(--trip-primary)] text-white w-6 h-6 rounded-full flex items-center justify-center border-2 border-white shadow-md pointer-events-none">
+              <div className="absolute bottom-0 right-0 bg-[var(--trip-primary)] text-white w-6 h-6 rounded-full flex items-center justify-center border-2 border-[var(--trip-background)] shadow-md pointer-events-none">
                 <i className="fa-solid fa-camera text-[8px]"></i>
               </div>
             
