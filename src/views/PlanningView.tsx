@@ -183,91 +183,270 @@ const PlanningView: React.FC<PlanningViewProps> = ({ members }) => {
     updatePlanningCloud('listData', next);
   };
 
-  const renderMemberSelect = () => (
-    <div className="grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      {members.length === 0 ? (
-        <div className="col-span-2 py-24 text-center border-2 border-dashed border-paper/30 rounded-[3rem] bg-white/10">
-          <p className="text-xs text-earth-dark/40 font-bold uppercase tracking-[0.2em] italic">請先前往『成員』分頁新增旅伴</p>
+
+const renderMemberSelect = () => (
+  <div className="grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    {members.length === 0 ? (
+      <div
+        className="col-span-2 py-24 text-center border-2 border-dashed rounded-[3rem]"
+        style={{
+          borderColor: 'var(--trip-primary)',
+          backgroundColor: 'var(--trip-surface)'
+        }}
+      >
+        <p className="text-xs font-bold uppercase tracking-[0.2em] italic"
+           style={{ color: 'var(--trip-text)', opacity: 0.5 }}>
+          請先前往『成員』分頁新增旅伴
+        </p>
+      </div>
+    ) : (
+      members.map(member => (
+        <NordicCard
+          key={member.id}
+          onClick={() => setSelectedMemberId(member.id)}
+          className="flex flex-col items-center py-5 shadow-sm border-2 transition-all"
+          style={{ borderColor: 'var(--trip-primary)' }}
+        >
+          <img
+            src={member.avatar}
+            className="w-14 h-14 rounded-full border-[3px] mb-2 object-cover shadow-inner"
+            style={{ borderColor: 'var(--trip-primary)' }}
+            alt={member.name}
+          />
+          <span
+            className="text-sm font-bold"
+            style={{ color: 'var(--trip-primary)' }}
+          >
+            {member.name}
+          </span>
+          <span
+            className="text-[8px] font-bold uppercase tracking-[0.15em] mt-0.5"
+            style={{ color: 'var(--trip-text)', opacity: 0.6 }}
+          >
+            View List
+          </span>
+        </NordicCard>
+      ))
+    )}
+  </div>
+);
+
+const renderChecklist = () => {
+  const targetTab = activeTab as 'packing' | 'shopping';
+  const member = members.find(m => m.id === selectedMemberId);
+  const items = listData[selectedMemberId!]?.[targetTab] || [];
+
+  return (
+    <div className="space-y-6 animate-in fade-in duration-300">
+      <div className="flex items-center gap-3 mb-2 px-1">
+        <button
+          onClick={() => setSelectedMemberId(null)}
+          className="w-10 h-10 rounded-full shadow-sm flex items-center justify-center active:scale-90 transition-all"
+          style={{
+            backgroundColor: 'var(--trip-surface)',
+            border: '1px solid var(--trip-primary)',
+            color: 'var(--trip-primary)'
+          }}
+        >
+          <i className="fa-solid fa-chevron-left"></i>
+        </button>
+
+        <div className="flex items-center gap-3">
+          <h2
+            className="font-bold text-2xl tracking-tight"
+            style={{ color: 'var(--trip-primary)' }}
+          >
+            {member?.name} 的{activeTab === 'packing' ? '行李箱' : '採買清單'}
+          </h2>
+        </div>
+      </div>
+
+      {activeTab === 'packing' ? (
+        <div className="space-y-3">
+          {PACKING_CATS.map(cat => {
+            const catItems = items.filter(i => i.category === cat.id);
+            const completedCount = catItems.filter(i => i.completed).length;
+            const isExpanded = expandedCats.has(cat.id);
+
+            return (
+              <div key={cat.id} className="space-y-3">
+                <div
+                  onClick={() => toggleCategory(cat.id)}
+                  className="flex items-center justify-between py-3 px-5 rounded-full cursor-pointer active:opacity-80 transition-all"
+                  style={{
+                    backgroundColor: 'var(--trip-surface)',
+                    border: '1px solid var(--trip-primary)',
+                    color: 'var(--trip-primary)'
+                  }}
+                >
+                  <div className="flex items-center gap-3">
+                    <div
+                      className="w-7 h-7 rounded-lg flex items-center justify-center"
+                      style={{
+                        backgroundColor: 'var(--trip-primary)',
+                        color: 'var(--trip-surface)'
+                      }}
+                    >
+                      <i className={`fa-solid ${cat.icon} text-xs`}></i>
+                    </div>
+
+                    <span className="text-sm font-bold tracking-tight">
+                      {cat.label}
+                    </span>
+
+                    <span
+                      className="text-[9px] font-bold px-2.5 py-0.5 rounded-full"
+                      style={{
+                        backgroundColor: 'var(--trip-background)',
+                        color: 'var(--trip-text)',
+                        border: '1px solid var(--trip-primary)'
+                      }}
+                    >
+                      {completedCount}/{catItems.length}
+                    </span>
+                  </div>
+
+                  <i
+                    className={`fa-solid fa-chevron-down text-[10px] transition-transform duration-300 ${
+                      isExpanded ? 'rotate-180' : ''
+                    }`}
+                    style={{ color: 'var(--trip-text)' }}
+                  ></i>
+                </div>
+
+                {isExpanded && (
+                  <div className="space-y-2 px-1 pb-2">
+                    {catItems.length > 0 ? catItems.map(item => (
+                      <div
+                        key={item.id}
+                        className="py-2.5 px-5 rounded-[1.25rem] border flex items-center justify-between shadow-sm group/item animate-in fade-in slide-in-from-top-1 duration-300"
+                        style={{
+                          backgroundColor: 'var(--trip-surface)',
+                          borderColor: 'var(--trip-primary)'
+                        }}
+                      >
+                        <div
+                          onClick={() => toggleItem(item.id)}
+                          className="flex items-center gap-4 flex-grow cursor-pointer"
+                        >
+                          <div
+                            className="w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all"
+                            style={{
+                              backgroundColor: item.completed
+                                ? 'var(--trip-primary)'
+                                : 'transparent',
+                              borderColor: 'var(--trip-primary)'
+                            }}
+                          >
+                            {item.completed && (
+                              <i className="fa-solid fa-check text-white text-[10px]"></i>
+                            )}
+                          </div>
+
+                          <span
+                            className={`text-sm font-bold transition-all ${
+                              item.completed ? 'line-through opacity-40' : ''
+                            }`}
+                            style={{ color: 'var(--trip-text)' }}
+                          >
+                            {item.text}
+                          </span>
+                        </div>
+
+                        <button
+                          onClick={() => deleteItem(item.id)}
+                          className="transition-colors w-8 h-8 flex items-center justify-center"
+                          style={{ color: 'var(--trip-accent)' }}
+                        >
+                          <i className="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                      </div>
+                    )) : (
+                      <div className="py-4 text-center">
+                        <p className="text-[10px] font-bold italic uppercase tracking-[0.2em]"
+                           style={{ color: 'var(--trip-text)', opacity: 0.4 }}>
+                          尚無項目
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       ) : (
-        members.map(member => (
-          <NordicCard key={member.id} onClick={() => setSelectedMemberId(member.id)} className="flex flex-col items-center py-5 hover:border-sage shadow-sm border-2 border-paper/30">
-            <img src={member.avatar} className="w-14 h-14 rounded-full border-[3px] border-slate mb-2 object-cover shadow-inner" alt={member.name} />
-            <span className="text-sm font-bold text-sage">{member.name}</span>
-            <span className="text-[8px] text-earth-dark/60 font-bold uppercase tracking-[0.15em] mt-0.5">View List</span>
-          </NordicCard>
-        ))
-      )}
-    </div>
-  );
-
-  const renderChecklist = () => {
-    const targetTab = activeTab as 'packing' | 'shopping';
-    const member = members.find(m => m.id === selectedMemberId);
-    const items = listData[selectedMemberId!]?.[targetTab] || [];
-
-    return (
-      <div className="space-y-6 animate-in fade-in duration-300">
-        <div className="flex items-center gap-3 mb-2 px-1">
-          <button onClick={() => setSelectedMemberId(null)} className="w-10 h-10 rounded-full bg-white/80 border border-paper shadow-sm flex items-center justify-center text-sage active:scale-90 transition-all">
-            <i className="fa-solid fa-chevron-left"></i>
-          </button>
-          <div className="flex items-center gap-3">
-            <h2 className="font-bold text-sage text-2xl tracking-tight">
-              {member?.name} 的{activeTab === 'packing' ? '行李箱' : '採買清單'}
-            </h2>
-          </div>
-        </div>
-        {activeTab === 'packing' ? (
-          <div className="space-y-3">
-            {PACKING_CATS.map(cat => {
-              const catItems = items.filter(i => i.category === cat.id);
-              const completedCount = catItems.filter(i => i.completed).length;
-              const isExpanded = expandedCats.has(cat.id);
-              return (
-                <div key={cat.id} className="space-y-3">
-                  <div onClick={() => toggleCategory(cat.id)} className="flex items-center justify-between py-3 px-5 bg-[#DDD3C9]/40 border border-[#D2C2B2]/50 rounded-full cursor-pointer active:opacity-80 transition-all">
-                    <div className="flex items-center gap-3">
-                      <div className="w-7 h-7 rounded-lg bg-sage/10 text-sage flex items-center justify-center"><i className={`fa-solid ${cat.icon} text-xs`}></i></div>
-                      <span className="text-sm font-bold text-sage tracking-tight">{cat.label}</span>
-                      <span className="bg-white/60 text-[9px] font-bold text-earth-dark/70 px-2.5 py-0.5 rounded-full border border-paper">{completedCount}/{catItems.length}</span>
-                    </div>
-                    <i className={`fa-solid fa-chevron-down text-[10px] text-earth-dark transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}></i>
-                  </div>
-                  {isExpanded && (
-                    <div className="space-y-2 px-1 pb-2">
-                      {catItems.length > 0 ? catItems.map(item => (
-                        <div key={item.id} className="bg-white py-2.5 px-5 rounded-[1.25rem] border border-paper/30 flex items-center justify-between shadow-sm group/item animate-in fade-in slide-in-from-top-1 duration-300">
-                          <div onClick={() => toggleItem(item.id)} className="flex items-center gap-4 flex-grow cursor-pointer">
-                            <div className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${item.completed ? 'bg-sage border-sage' : 'border-paper/60'}`}>{item.completed && <i className="fa-solid fa-check text-white text-[10px]"></i>}</div>
-                            <span className={`text-sm font-bold transition-all ${item.completed ? 'line-through opacity-40 text-sage' : 'text-sage'}`}>{item.text}</span>
-                          </div>
-                          <button onClick={() => deleteItem(item.id)} className="text-earth-dark/30 hover:text-stamp transition-colors w-8 h-8 flex items-center justify-center"><i className="fa-solid fa-trash-can text-xs"></i></button>
-                        </div>
-                      )) : <div className="py-4 text-center"><p className="text-[10px] font-bold text-earth-dark/30 italic uppercase tracking-[0.2em]">尚無項目</p></div>}
-                    </div>
+        <div className="space-y-2">
+          {items.length > 0 ? items.map(item => (
+            <div
+              key={item.id}
+              className="py-2.5 px-5 rounded-[1.25rem] border flex items-center justify-between shadow-sm animate-in fade-in duration-300"
+              style={{
+                backgroundColor: 'var(--trip-surface)',
+                borderColor: 'var(--trip-primary)'
+              }}
+            >
+              <div
+                onClick={() => toggleItem(item.id)}
+                className="flex items-center gap-4 flex-grow cursor-pointer"
+              >
+                <div
+                  className="w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all"
+                  style={{
+                    backgroundColor: item.completed
+                      ? 'var(--trip-primary)'
+                      : 'transparent',
+                    borderColor: 'var(--trip-primary)'
+                  }}
+                >
+                  {item.completed && (
+                    <i className="fa-solid fa-check text-white text-[10px]"></i>
                   )}
                 </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {items.length > 0 ? items.map(item => (
-              <div key={item.id} className="bg-white py-2.5 px-5 rounded-[1.25rem] border border-paper/30 flex items-center justify-between shadow-sm animate-in fade-in duration-300">
-                <div onClick={() => toggleItem(item.id)} className="flex items-center gap-4 flex-grow cursor-pointer">
-                  <div className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${item.completed ? 'bg-sage border-sage' : 'border-paper/60'}`}>{item.completed && <i className="fa-solid fa-check text-white text-[10px]"></i>}</div>
-                  <span className={`text-sm font-bold transition-all ${item.completed ? 'line-through opacity-40 text-sage' : 'text-sage'}`}>{item.text}</span>
-                </div>
-                <button onClick={() => deleteItem(item.id)} className="text-earth-dark/30 hover:text-stamp transition-colors w-8 h-8 flex items-center justify-center"><i className="fa-solid fa-trash-can text-xs"></i></button>
+
+                <span
+                  className={`text-sm font-bold transition-all ${
+                    item.completed ? 'line-through opacity-40' : ''
+                  }`}
+                  style={{ color: 'var(--trip-text)' }}
+                >
+                  {item.text}
+                </span>
               </div>
-            )) : <div className="py-24 text-center"><p className="text-xs font-bold text-earth-dark/30 italic uppercase tracking-[0.2em]">尚無採買項目</p></div>}
-          </div>
-        )}
-        <button onClick={() => setShowAddItemModal(true)} className="w-full h-12 border-2 border-dashed border-sage/20 rounded-full bg-white/40 flex items-center justify-center gap-2 text-sage font-bold active:scale-95 transition-all text-sm shadow-md hover:bg-white hover:border-sage mt-6"><i className="fa-solid fa-plus-circle"></i> 新增項目</button>
-      </div>
-    );
-  };
+
+              <button
+                onClick={() => deleteItem(item.id)}
+                className="transition-colors w-8 h-8 flex items-center justify-center"
+                style={{ color: 'var(--trip-accent)' }}
+              >
+                <i className="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </div>
+          )) : (
+            <div className="py-24 text-center">
+              <p className="text-xs font-bold italic uppercase tracking-[0.2em]"
+                 style={{ color: 'var(--trip-text)', opacity: 0.4 }}>
+                尚無採買項目
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      <button
+        onClick={() => setShowAddItemModal(true)}
+        className="w-full h-12 border-2 border-dashed rounded-full flex items-center justify-center gap-2 font-bold active:scale-95 transition-all text-sm shadow-md mt-6"
+        style={{
+          borderColor: 'var(--trip-primary)',
+          backgroundColor: 'var(--trip-surface)',
+          color: 'var(--trip-primary)'
+        }}
+      >
+        <i className="fa-solid fa-plus-circle"></i> 新增項目
+      </button>
+    </div>
+  );
+};
 
   return (
     <div className="pb-36 px-4 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 overflow-x-hidden">
