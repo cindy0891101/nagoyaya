@@ -26,13 +26,13 @@ import type { Member } from './types';
 import { compressImage } from './imageUtils';
 
 const firebaseConfig = {
-  apiKey: "AIzaSyC6oBY8zhBtxU1UfheNO49MHsF4Q6Y1rkY",
-  authDomain: "nago-8fb4a.firebaseapp.com",
-  projectId: "nago-8fb4a",
-  storageBucket: "nago-8fb4a.firebasestorage.app",
-  messagingSenderId: "449476369310",
-  appId: "1:449476369310:web:f069143b783fdf07ad548f",
-  measurementId: "G-48QXT2NBKY"
+  apiKey: "AIZaSyC9qgtxnZ6qj0KCP0GLRi_rrnAOqkiSeno",
+  authDomain: "fi-travel.firebaseapp.com",
+  projectId: "fi-travel",
+  storageBucket: "fi-travel.firebasestorage.app",
+  messagingSenderId: "158292900207",
+  appId: "1:158292900207:web:8370af893d06ca2188109a"
+   measurementId: "G-48QXT2NBKY"
 };
 
 // 預設旅行：保留原本的北歐旅行資料
