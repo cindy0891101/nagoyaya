@@ -102,13 +102,19 @@ const ExpenseView: React.FC<ExpenseViewProps> = ({ members }) => {
   const [settlements, setSettlements] = useState<Settlement[]>([]);
   const [currencyRates, setCurrencyRates] = useState<Record<string, number>>(INITIAL_CURRENCIES);
   const [lastSyncTime, setLastSyncTime] = useState<string>('');
-  const [activeCurrency, setActiveCurrency] =
-  useState<'TWD' | 'EUR'>('TWD');
+  const [activeCurrency, setActiveCurrency] = useState('TWD');
+  const [secondaryCurrency, setSecondaryCurrency] = useState('EUR');
   useEffect(() => {
     const unsubExp = dbService.subscribeField('expenses', (data) => setExpenses(data || []));
     const unsubSettle = dbService.subscribeField('settlements',(data) => setSettlements(data || []));
     const unsubRates = dbService.subscribeField('currencyRates', (data) => {
-      if (data && typeof data === 'object') setCurrencyRates(data as Record<string, number>);
+      if (data && typeof data === 'object') {
+        const rates = data as Record<string, number>;
+        setCurrencyRates(rates);
+        const configured = typeof rates.secondaryCurrency === 'string' ? rates.secondaryCurrency : '';
+        const existing = Object.keys(rates).filter(code => code !== 'TWD' && code !== 'secondaryCurrency');
+        setSecondaryCurrency(configured || (existing.includes('EUR') ? 'EUR' : existing[0] || 'EUR'));
+      }
     });
     return () => { unsubExp(); unsubSettle(); unsubRates(); };
   }, []);
@@ -126,12 +132,12 @@ const ExpenseView: React.FC<ExpenseViewProps> = ({ members }) => {
   const [drillDownCategory, setDrillDownCategory] = useState<string | null>(null);
 
   const [calcDisplay, setCalcDisplay] = useState('0');
-  const [calcSourceCurrency, setCalcSourceCurrency] = useState('EUR');
+  const [calcSourceCurrency, setCalcSourceCurrency] = useState('TWD');
   const [calcTargetCurrency, setCalcTargetCurrency] = useState('TWD');
   const [calcPendingOp, setCalcPendingOp] = useState<string | null>(null);
   const [calcStoredValue, setCalcStoredValue] = useState<number | null>(null);
 
-  const [newCurrencyCode, setNewCurrencyCode] = useState('');
+  const [newCurrencyCode, setNewCurrencyCode] = useState('EUR');
   const [newCurrencyRate, setNewCurrencyRate] = useState('');
   const [isSyncing, setIsSyncing] = useState(false);
 
@@ -140,6 +146,16 @@ const ExpenseView: React.FC<ExpenseViewProps> = ({ members }) => {
     payerId: '', splitWith: [] as string[],
     date: new Date().toISOString().split('T')[0]
   });
+  const supportedCurrencies = ['JPY', 'KRW', 'USD', 'EUR', 'HKD', 'THB', 'GBP', 'CNY', 'SGD', 'CAD', 'AUD'];
+  const activeCurrencies = ['TWD', secondaryCurrency];
+
+  useEffect(() => {
+    if (!activeCurrencies.includes(activeCurrency)) setActiveCurrency('TWD');
+    if (!activeCurrencies.includes(formData.currency)) setFormData(prev => ({ ...prev, currency: 'TWD' }));
+    if (!activeCurrencies.includes(calcSourceCurrency)) setCalcSourceCurrency('TWD');
+    if (!activeCurrencies.includes(calcTargetCurrency)) setCalcTargetCurrency('TWD');
+  }, [secondaryCurrency]);
+
   const totalTeamExpense = useMemo(() => {
   return Math.round(
     expenses.reduce((acc, exp) => {
@@ -163,6 +179,7 @@ CATEGORIES.forEach(c => {
 });
 
 expenses.forEach(exp => {
+  if (!activeCurrencies.includes(exp.currency)) return;
   const rate = currencyRates[exp.currency] || 1;
 
   // ① 這筆是否應該算進來
@@ -199,7 +216,7 @@ expenses.forEach(exp => {
     })).filter(c => c.value > 0).sort((a, b) => b.value - a.value);
 
     return { total, chartData };
-  }, [analysisMemberId, expenses, currencyRates, members, activeCurrency]);
+  }, [analysisMemberId, expenses, currencyRates, members, activeCurrency, secondaryCurrency]);
 
   const currentBalances = useMemo(() => {
     const balances: Record<string, number> = {};
@@ -319,18 +336,20 @@ expenses.forEach(exp => {
   }, [calcDisplay, calcSourceCurrency, calcTargetCurrency, currencyRates]);
 
   const handleAddCurrency = () => {
-    if (!newCurrencyCode || !newCurrencyRate) return;
-    const next = { ...currencyRates, [newCurrencyCode.toUpperCase()]: parseFloat(newCurrencyRate) };
-    dbService.updateField('currencyRates', next);
-    setNewCurrencyCode('');
+    const code = newCurrencyCode.toUpperCase();
+    const rate = Number(newCurrencyRate);
+    if (!supportedCurrencies.includes(code) || !Number.isFinite(rate) || rate <= 0) return;
+    const next: Record<string, any> = { TWD: 1, [code]: rate, secondaryCurrency: code };
+    setCurrencyRates(next); setSecondaryCurrency(code); setActiveCurrency('TWD');
+    void dbService.updateField('currencyRates', next);
     setNewCurrencyRate('');
   };
 
   const deleteCurrency = (code: string) => {
-    if (code === 'TWD') return;
-    const next = { ...currencyRates };
-    delete next[code];
-    dbService.updateField('currencyRates', next);
+    if (code !== secondaryCurrency) return;
+    const next: Record<string, any> = { TWD: 1, EUR: currencyRates.EUR || INITIAL_CURRENCIES.EUR, secondaryCurrency: 'EUR' };
+    setCurrencyRates(next); setSecondaryCurrency('EUR'); setActiveCurrency('TWD');
+    void dbService.updateField('currencyRates', next);
   };
 
   const syncRates = async () => {
@@ -339,15 +358,8 @@ expenses.forEach(exp => {
       const response = await fetch('https://open.er-api.com/v6/latest/TWD');
       const data = await response.json();
       if (data && data.rates) {
-        const next: Record<string, number> = { TWD: 1 };
-        Object.entries(currencyRates).forEach(([code]) => {
-          if (code === 'TWD') return;
-          if (data.rates[code]) {
-            next[code] = parseFloat((1 / data.rates[code]).toFixed(4));
-          } else {
-            next[code] = currencyRates[code];
-          }
-        });
+        const code = secondaryCurrency;
+        const next: Record<string, any> = { TWD: 1, [code]: data.rates[code] ? parseFloat((1 / data.rates[code]).toFixed(4)) : (currencyRates[code] || 0), secondaryCurrency: code };
         dbService.updateField('currencyRates', next);
         setLastSyncTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
       }
@@ -494,7 +506,7 @@ const settlement: Settlement = {
         <p className="text-[var(--trip-text)] mt-1 font-bold text-xs italic">同步於雲端的團隊開支</p>
       </div>
       <div className="flex gap-2 mt-3">
-        {(['TWD', 'EUR'] as const).map(c => (
+        {activeCurrencies.map(c => (
           <button
             key={c}
             onClick={() => setActiveCurrency(c)}
@@ -719,7 +731,7 @@ const settlement: Settlement = {
                         onChange={(e) => setCalcSourceCurrency(e.target.value)}
                         className="bg-[var(--trip-surface)] px-3 py-1.5 rounded-xl text-[11px] font-bold text-[var(--trip-primary)] outline-none shadow-sm border border-[var(--trip-primary)]/20"
                       >
-                        {Object.keys(currencyRates).map(c => <option key={c} value={c}>{c}</option>)}
+                        {activeCurrencies.map(c => <option key={c} value={c}>{c}</option>)}
                       </select>
                     <span className="text-[8px] font-bold text-[var(--trip-text)]/60">輸入</span>
                   </div>
@@ -782,7 +794,7 @@ const settlement: Settlement = {
             </button>
           </div>
           <div className="space-y-2 max-h-[260px] overflow-y-auto no-scrollbar pr-1">
-            {(Object.entries(currencyRates) as [string, number][]).map(([code, rate]) => (
+            {activeCurrencies.map(code => [code, currencyRates[code] || 1] as [string, number]).map(([code, rate]) => (
               <div key={code} className="bg-[var(--trip-surface)] p-3.5 rounded-2xl border border-[var(--trip-primary)]/20 flex justify-between items-center shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-[var(--trip-background)]/10 flex items-center justify-center font-bold text-[var(--trip-primary)] text-[11px]">{code}</div>
@@ -795,22 +807,18 @@ const settlement: Settlement = {
           <div className="bg-[var(--trip-background)] p-4 rounded-3xl border-2 border-dashed border-[var(--trip-primary)]/30 space-y-3 shadow-inner">
             <div className="text-center"><span className="text-[9px] font-bold text-[var(--trip-text)]/50 uppercase tracking-widest">新增自定義匯率</span></div>
             <div className="grid grid-cols-2 gap-3">
-              <input
-                  type="text"
-                  placeholder="代碼 (JPY)"
-                  value={newCurrencyCode}
-                  onChange={(e) => setNewCurrencyCode(e.target.value.toUpperCase())}
-                  className="w-full p-3 bg-[var(--trip-background)] border border-[var(--trip-primary)]/20 rounded-xl font-bold text-[var(--trip-primary)] text-[11px] outline-none shadow-sm"
-                />
+              <select value={newCurrencyCode} onChange={(e) => setNewCurrencyCode(e.target.value)} className="w-full p-3 bg-[var(--trip-background)] border border-[var(--trip-primary)]/20 rounded-xl font-bold text-[var(--trip-primary)] text-[11px] outline-none shadow-sm">
+                  {supportedCurrencies.map(code => <option key={code} value={code}>{code}</option>)}
+                </select>
              <input
                 type="number"
-                placeholder="對台幣匯率"
+                placeholder="1 外幣 = 幾 TWD"
                 value={newCurrencyRate}
                 onChange={(e) => setNewCurrencyRate(e.target.value)}
                 className="w-full p-3 bg-[var(--trip-background)] border border-[var(--trip-primary)]/20 rounded-xl font-bold text-[var(--trip-primary)] text-[11px] outline-none shadow-sm"
               />
             </div>
-            <button onClick={handleAddCurrency} className="w-full h-11 bg-[var(--trip-primary)] text-white rounded-xl text-[10px] tracking-widest uppercase font-bold shadow-md">確認新增匯率</button>
+            <button onClick={handleAddCurrency} className="w-full h-11 bg-[var(--trip-primary)] text-white rounded-xl text-[10px] tracking-widest uppercase font-bold shadow-md">設定本趟旅行幣別</button>
           </div>
           <button onClick={() => setShowRateManager(false)} className="w-full py-3.5 rounded-2xl bg-[var(--trip-surface)] text-[var(--trip-primary)] text-[10px] tracking-[0.2em] uppercase font-bold">返回計算機</button>
         </div>
