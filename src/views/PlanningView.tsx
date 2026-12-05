@@ -551,52 +551,200 @@ const renderChecklist = () => {
 
       {(activeTab === 'packing' || activeTab === 'shopping') && (selectedMemberId ? renderChecklist() : renderMemberSelect())}
 
-      {activeTab === 'info' && (
-        <div className="space-y-6 animate-in fade-in duration-500">
-          <NordicCard className="p-6 bg-white/80 backdrop-blur-md rounded-[2.5rem] border-paper/20">
-            <div className="flex items-center justify-between mb-4 px-1">
-              <span className="text-[10px] font-bold text-earth-dark uppercase tracking-widest">發布新資訊</span>
-              <div className="flex items-center gap-2">
-                <span className="text-[9px] font-bold text-sage">發布身分：</span>
-                <select value={currentAuthorId} onChange={(e) => setCurrentAuthorId(e.target.value)} className="bg-white border-2 border-paper/30 rounded-full text-[10px] px-3 py-1 outline-none font-bold text-sage shadow-sm">
-                  {members.length === 0 && <option value="">無成員</option>}
-                  {members.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
-                </select>
-              </div>
-            </div>
-            <textarea value={infoText} onChange={(e) => setInfoText(e.target.value)} placeholder="分享關於旅程的資訊、連結 or 心情..." className="w-full min-h-[120px] p-5 bg-white border-2 border-paper/30 rounded-[2rem] text-sm font-bold text-sage outline-none resize-none shadow-inner" />
-            {infoImage && (
-              <div className="mt-4 relative inline-block">
-                <img src={infoImage} className="w-28 h-28 object-cover rounded-[2rem] border-4 border-white shadow-xl" alt="Preview" />
-                <button onClick={() => setInfoImage(null)} className="absolute -top-2 -right-2 w-7 h-7 bg-stamp text-white rounded-full flex items-center justify-center shadow-lg border-2 border-white"><i className="fa-solid fa-xmark text-xs"></i></button>
-              </div>
-            )}
-            <div className="flex justify-between items-center mt-5">
-              <button type="button" onClick={() => fileInputRef.current?.click()} className="w-14 h-14 rounded-[1.5rem] bg-white border-2 border-paper/30 text-sage flex items-center justify-center active:scale-90 transition-all hover:border-sage shadow-md"><i className="fa-solid fa-camera text-xl"></i></button>
-              <input type="file" ref={fileInputRef} onChange={handleInfoImageUpload} accept="image/*" className="hidden" />
-              <NordicButton onClick={handlePostInfo} className="px-10 bg-sage border-none h-14 rounded-full text-xs uppercase tracking-widest shadow-xl">發布資訊</NordicButton>
-            </div>
-          </NordicCard>
-          <div className="space-y-6">
-            {travelInfos.length > 0 ? travelInfos.map(info => {
-              const author = members.find(m => m.id === info.authorId);
-              return (
-                <div key={info.id} className="relative group animate-in slide-in-from-bottom-2 fade-in duration-300">
-                  <div className="absolute -top-4 -right-2 z-10"><img src={author?.avatar || 'https://picsum.photos/seed/unknown/100/100'} className="w-12 h-12 rounded-full border-4 border-white shadow-xl object-cover" alt="" /></div>
-                  <NordicCard className="p-7 bg-white rounded-[2.5rem] border-paper/20">
-                    <div className="flex justify-between items-start mb-3">
-                      <span className="text-[10px] font-bold text-earth-dark/40 uppercase tracking-widest">{new Date(info.createdAt).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
-                      <button onClick={() => deleteInfo(info.id)} className="opacity-0 group-hover:opacity-40 hover:!opacity-100 text-stamp transition-opacity p-1"><i className="fa-solid fa-trash-can text-sm"></i></button>
-                    </div>
-                    <p className="text-sage font-bold text-base leading-relaxed whitespace-pre-wrap tracking-tight">{info.text}</p>
-                    {info.imageUrl && <div className="mt-5 rounded-[2rem] overflow-hidden border border-paper/20 shadow-lg"><img src={info.imageUrl} className="w-full max-h-80 object-cover" alt="Info" /></div>}
-                  </NordicCard>
-                </div>
-              );
-            }) : <div className="py-24 text-center border-2 border-dashed border-paper/30 rounded-[3rem] bg-white/10"><i className="fa-solid fa-comment-dots text-5xl text-earth-dark/5 mb-4"></i><p className="text-xs text-earth-dark/20 font-bold uppercase tracking-[0.2em] italic">目前尚無共享資訊</p></div>}
-          </div>
+ 
+{activeTab === 'info' && (
+  <div className="space-y-6 animate-in fade-in duration-500">
+    {/* 發布新資訊 */}
+    <NordicCard className="p-6 backdrop-blur-md rounded-[2.5rem] bg-[var(--trip-surface)] border border-[var(--trip-primary)]">
+      <div className="flex items-center justify-between mb-4 px-1">
+        <span
+          className="text-[10px] font-bold uppercase tracking-widest"
+          style={{ color: 'var(--trip-text)' }}
+        >
+          發布新資訊
+        </span>
+
+        <div className="flex items-center gap-2">
+          <span
+            className="text-[9px] font-bold"
+            style={{ color: 'var(--trip-primary)' }}
+          >
+            發布身分：
+          </span>
+
+          <select
+            value={currentAuthorId}
+            onChange={(e) => setCurrentAuthorId(e.target.value)}
+            className="border-2 rounded-full text-[10px] px-3 py-1 outline-none font-bold shadow-sm"
+            style={{
+              backgroundColor: 'var(--trip-background)',
+              borderColor: 'var(--trip-primary)',
+              color: 'var(--trip-text)'
+            }}
+          >
+            {members.length === 0 && <option value="">無成員</option>}
+            {members.map(m => (
+              <option key={m.id} value={m.id}>{m.name}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <textarea
+        value={infoText}
+        onChange={(e) => setInfoText(e.target.value)}
+        placeholder="分享關於旅程的資訊、連結 or 心情..."
+        className="w-full min-h-[120px] p-5 border-2 rounded-[2rem] text-sm font-bold outline-none resize-none shadow-inner"
+        style={{
+          backgroundColor: 'var(--trip-background)',
+          borderColor: 'var(--trip-primary)',
+          color: 'var(--trip-text)'
+        }}
+      />
+
+      {infoImage && (
+        <div className="mt-4 relative inline-block">
+          <img
+            src={infoImage}
+            className="w-28 h-28 object-cover rounded-[2rem] border-4 shadow-xl"
+            style={{ borderColor: 'var(--trip-surface)' }}
+            alt="Preview"
+          />
+
+          <button
+            onClick={() => setInfoImage(null)}
+            className="absolute -top-2 -right-2 w-7 h-7 rounded-full flex items-center justify-center shadow-lg border-2"
+            style={{
+              backgroundColor: 'var(--trip-accent)',
+              color: 'var(--trip-surface)',
+              borderColor: 'var(--trip-surface)'
+            }}
+          >
+            <i className="fa-solid fa-xmark text-xs"></i>
+          </button>
         </div>
       )}
+
+      <div className="flex justify-between items-center mt-5">
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          className="w-14 h-14 rounded-[1.5rem] border-2 flex items-center justify-center active:scale-90 transition-all shadow-md"
+          style={{
+            backgroundColor: 'var(--trip-background)',
+            borderColor: 'var(--trip-primary)',
+            color: 'var(--trip-primary)'
+          }}
+        >
+          <i className="fa-solid fa-camera text-xl"></i>
+        </button>
+
+        <input
+          type="file"
+          ref={fileInputRef}
+          onChange={handleInfoImageUpload}
+          accept="image/*"
+          className="hidden"
+        />
+
+        <NordicButton
+          onClick={handlePostInfo}
+          className="px-10 h-14 rounded-full text-xs uppercase tracking-widest shadow-xl border-none bg-[var(--trip-primary)] text-[var(--trip-surface)]"
+        >
+          發布資訊
+        </NordicButton>
+      </div>
+    </NordicCard>
+
+    {/* 已發布的共享資訊 */}
+    <div className="space-y-6">
+      {travelInfos.length > 0 ? travelInfos.map(info => {
+        const author = members.find(m => m.id === info.authorId);
+
+        return (
+          <div
+            key={info.id}
+            className="relative group animate-in slide-in-from-bottom-2 fade-in duration-300"
+          >
+            <div className="absolute -top-4 -right-2 z-10">
+              <img
+                src={author?.avatar || 'https://picsum.photos/seed/unknown/100/100'}
+                className="w-12 h-12 rounded-full border-4 shadow-xl object-cover"
+                style={{ borderColor: 'var(--trip-surface)' }}
+                alt=""
+              />
+            </div>
+
+            <NordicCard className="p-7 rounded-[2.5rem] bg-[var(--trip-surface)] border border-[var(--trip-primary)]">
+              <div className="flex justify-between items-start mb-3">
+                <span
+                  className="text-[10px] font-bold uppercase tracking-widest"
+                  style={{ color: 'var(--trip-text)', opacity: 0.45 }}
+                >
+                  {new Date(info.createdAt).toLocaleString('zh-TW', {
+                    month: 'numeric',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  })}
+                </span>
+
+                <button
+                  onClick={() => deleteInfo(info.id)}
+                  className="opacity-0 group-hover:opacity-40 hover:!opacity-100 transition-opacity p-1"
+                  style={{ color: 'var(--trip-accent)' }}
+                >
+                  <i className="fa-solid fa-trash-can text-sm"></i>
+                </button>
+              </div>
+
+              <p
+                className="font-bold text-base leading-relaxed whitespace-pre-wrap tracking-tight"
+                style={{ color: 'var(--trip-text)' }}
+              >
+                {info.text}
+              </p>
+
+              {info.imageUrl && (
+                <div
+                  className="mt-5 rounded-[2rem] overflow-hidden border shadow-lg"
+                  style={{ borderColor: 'var(--trip-primary)' }}
+                >
+                  <img
+                    src={info.imageUrl}
+                    className="w-full max-h-80 object-cover"
+                    alt="Info"
+                  />
+                </div>
+              )}
+            </NordicCard>
+          </div>
+        );
+      }) : (
+        <div
+          className="py-24 text-center border-2 border-dashed rounded-[3rem]"
+          style={{
+            borderColor: 'var(--trip-primary)',
+            backgroundColor: 'var(--trip-surface)'
+          }}
+        >
+          <i
+            className="fa-solid fa-comment-dots text-5xl mb-4"
+            style={{ color: 'var(--trip-text)', opacity: 0.15 }}
+          ></i>
+
+          <p
+            className="text-xs font-bold uppercase tracking-[0.2em] italic"
+            style={{ color: 'var(--trip-text)', opacity: 0.4 }}
+          >
+            目前尚無共享資訊
+          </p>
+        </div>
+      )}
+    </div>
+  </div>
+)}
+
 
       <Modal isOpen={showAddTodo} onClose={() => setShowAddTodo(false)} title="新增團隊待辦">
         <div className="space-y-6 pb-4">
