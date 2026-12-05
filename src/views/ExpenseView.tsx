@@ -984,17 +984,41 @@ const settlement: Settlement = {
               <button onClick={() => setFormData({...formData, splitWith: members.map(m => m.id)})} className="text-[10px] font-bold text-[var(--trip-primary)] underline">快速全選</button>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              {members.map(m => (
-                <div key={m.id} onClick={() => setFormData(prev => ({ ...prev, splitWith: prev.splitWith.includes(m.id) ? prev.splitWith.filter(id => id !== m.id) : [...prev.splitWith, m.id] }))} className={`flex items-center gap-3 p-3 rounded-2xl border-2 transition-all cursor-pointer ${formData.splitWith.includes(m.id) ? 'bg-[var(--trip-surface)] border-[var(--trip-primary)] shadow-sm' : 'bg-[var(--trip-background)] border-[var(--trip-primary)]/20 opacity-60'}`}>
-                  <div className={`w-5 h-5 rounded-lg border-2 flex items-center justify-center ${formData.splitWith.includes(m.id) ? 'bg-[var(--trip-primary)] border-[var(--trip-primary)]' : 'border-[var(--trip-primary)]/40'}`}>
-                      {formData.splitWith.includes(m.id) && <i className="fa-solid fa-check text-[10px] text-white"></i>}
+                {members.map(m => (
+                  <div
+                    key={m.id}
+                    onClick={() => setFormData(prev => ({
+                      ...prev,
+                      splitWith: prev.splitWith.includes(m.id)
+                        ? prev.splitWith.filter(id => id !== m.id)
+                        : [...prev.splitWith, m.id]
+                    }))}
+                    className={`flex items-center gap-3 p-3 rounded-2xl border-2 transition-all cursor-pointer ${
+                      formData.splitWith.includes(m.id)
+                        ? 'bg-[var(--trip-surface)] border-[var(--trip-primary)] shadow-sm'
+                        : 'bg-[var(--trip-background)] border-[var(--trip-primary)]/20 opacity-60'
+                    }`}
+                  >
+                    <div className={`w-5 h-5 rounded-lg border-2 flex items-center justify-center ${
+                      formData.splitWith.includes(m.id)
+                        ? 'bg-[var(--trip-primary)] border-[var(--trip-primary)]'
+                        : 'border-[var(--trip-primary)]/40'
+                    }`}>
+                      {formData.splitWith.includes(m.id) && (
+                        <i className="fa-solid fa-check text-[10px] text-white"></i>
+                      )}
                     </div>
-                     {formData.splitWith.includes(m.id) && <i className="fa-solid fa-check text-[10px] text-white"></i>}
+                
+                    <img
+                      src={m.avatar}
+                      className="w-7 h-7 rounded-full object-cover"
+                      alt=""
+                    />
+                    <span className="text-xs font-bold text-[var(--trip-text)]">
+                      {m.name}
+                    </span>
                   </div>
-                  <img src={m.avatar} className="w-7 h-7 rounded-full object-cover" alt="" />
-                  <span className="text-xs font-bold text-[var(--trip-text)]">{m.name}</span>
-                </div>
-              ))}
+                ))}
             </div>
           </div>
           <NordicButton onClick={() => handleSaveExpense(showEdit)} disabled={!formData.amount || !formData.payerId || formData.splitWith.length === 0} className="w-full h-16 bg-[var(--trip-primary)] text-white border-none shadow-2xl rounded-3xl mt-2 tracking-widest font-bold">
