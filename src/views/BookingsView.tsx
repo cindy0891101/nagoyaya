@@ -137,8 +137,13 @@ const deleteBooking = async (id: string) => {
                 </div>
                 {isEditMode && (
                   <div className="flex gap-3">
-                    <button onClick={(e) => { e.stopPropagation(); setEditingBooking(flight); setShowAddModal(true); }} className="hover:text-paper transition-colors opacity-60"><i className="fa-solid fa-pen text-xs"></i></button>
-                    <button onClick={(e) => { e.stopPropagation(); deleteBooking(flight.id); }} className="hover:text-stamp transition-colors opacity-60"><i className="fa-solid fa-trash-can text-xs"></i></button>
+                    <button onClick={(e) => { e.stopPropagation(); setEditingBooking(flight); setShowAddModal(true); }} className="hover:text-[var(--trip-primary)] transition-colors opacity-60">
+                    <i className="fa-solid fa-pen text-xs"></i>
+                  </button>
+                  
+                  <button onClick={(e) => { e.stopPropagation(); deleteBooking(flight.id); }} className="hover:text-[var(--trip-accent)] transition-colors opacity-60">
+                    <i className="fa-solid fa-trash-can text-xs"></i>
+                  </button>
                   </div>
                 )}
               </div>
@@ -247,7 +252,7 @@ const deleteBooking = async (id: string) => {
                     </button>
                     <button 
                       onClick={(e) => { e.stopPropagation(); deleteBooking(ticket.id); }}
-                      className="w-7 h-7 rounded-full bg-stamp/10 text-stamp flex items-center justify-center hover:bg-stamp/20 transition-all"
+                      className="w-7 h-7 rounded-full bg-[var(--trip-accent)]/10 text-[var(--trip-accent)] flex items-center justify-center hover:bg-[var(--trip-accent)]/20 transition-all"
                     >
                       <i className="fa-solid fa-trash-can text-[9px]"></i>
                     </button>
@@ -346,7 +351,7 @@ const deleteBooking = async (id: string) => {
               </button>
               <button 
                 onClick={() => deleteBooking(booking.id)}
-                className="w-8 h-8 rounded-full bg-stamp/90 text-white flex items-center justify-center hover:bg-stamp transition-all shadow-md"
+                className="w-8 h-8 rounded-full bg-[var(--trip-accent)]/90 text-white flex items-center justify-center hover:bg-[var(--trip-accent)] transition-all shadow-md"
               >
                 <i className="fa-solid fa-trash-can text-[10px]"></i>
               </button>
@@ -423,7 +428,7 @@ const deleteBooking = async (id: string) => {
               className="opacity-0 hover:opacity-100 active:opacity-100 focus:opacity-100 transition-opacity p-2 -ml-1"
               title={isEditMode ? "鎖定視圖" : "開啟編輯"}
             >
-              <i className={`fa-solid ${isEditMode ? 'fa-lock-open text-stamp' : 'fa-lock text-[var(--trip-text)]/20'}`}></i>
+              <i className={`fa-solid ${isEditMode ? 'fa-lock-open text-[var(--trip-accent)]' : 'fa-lock text-[var(--trip-text)]/20'}`}></i>
             </button>
           )}
         </div>
