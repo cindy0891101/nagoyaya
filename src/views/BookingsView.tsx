@@ -2,10 +2,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Modal, NordicButton } from '../components/Shared';
 import type { Booking, BookingType } from '../types';
-import { bookingsService } from '../firebaseService';
-import { storage } from '../firebaseService';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { compressImage } from '../imageUtils';
+import { bookingsService, uploadBookingImage } from '../firebaseService';
 
 interface BookingsViewProps {
   isEditMode?: boolean;
@@ -19,6 +16,8 @@ const BookingsView: React.FC<BookingsViewProps> = ({ isEditMode, onToggleLock })
   const [expandedTicketId, setExpandedTicketId] = useState<string | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingBooking, setEditingBooking] = useState<Partial<Booking> | null>(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [imageUploadError, setImageUploadError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
 useEffect(() => {
@@ -31,59 +30,70 @@ useEffect(() => {
   }, [bookings, activeTab]);
 
 const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-  console.log("🔥 handleImageUpload triggered");
-
   const file = e.target.files?.[0];
-  console.log("file:", file);
-
-  if (!file || !editingBooking) return;
-
-  try {
-    const safeFile = await compressImage(file); // 🔥 壓縮
-
-    const tempId = editingBooking.id || Date.now().toString();
-
-    const imageRef = ref(
-      storage,
-      `bookings/${tempId}_${Date.now()}.jpg`
-    );
-
-    await uploadBytes(imageRef, safeFile);
-
-    const url = await getDownloadURL(imageRef);
-
-    setEditingBooking({
-      ...editingBooking,
-      details: {
-        ...editingBooking.details,
-        image: url, // 🔥 存網址
-      },
-    });
-
-  } catch (err) {
-    console.error('Image upload failed:', err);
+  if (!file || !editingBooking) {
+    e.target.value = '';
+    return;
   }
 
-  e.target.value = '';
+  setIsUploadingImage(true);
+  setImageUploadError('');
+
+  try {
+    const bookingId = editingBooking.id || `new-${Date.now()}`;
+    const url = await uploadBookingImage(bookingId, file);
+
+    setEditingBooking(current => current ? {
+      ...current,
+      details: {
+        ...current.details,
+        image: url,
+      },
+    } : current);
+  } catch (err) {
+    console.error('Image upload failed:', err);
+    const message = err instanceof Error ? err.message : String(err);
+    setImageUploadError(
+      message.includes('storage/unauthorized')
+        ? '圖片上傳遭 Firebase Storage 拒絕。請確認 Storage Rules 允許已登入使用者寫入 bookings 路徑。'
+        : `圖片上傳失敗：${message}`
+    );
+  } finally {
+    setIsUploadingImage(false);
+    e.target.value = '';
+  }
 };
 
 const handleSave = async () => {
-  if (!editingBooking?.title) return;
+  if (!editingBooking?.title || isUploadingImage) return;
+
+  const today = new Date().toISOString().split('T')[0];
+  const checkInDate = editingBooking.details?.checkInDate || editingBooking.date || today;
+  const bookingData: Partial<Booking> = {
+    ...editingBooking,
+    date: activeTab === 'hotel' ? checkInDate : (editingBooking.date || today),
+    details: activeTab === 'hotel'
+      ? {
+          ...editingBooking.details,
+          checkInDate,
+          checkOutDate: editingBooking.details?.checkOutDate || '',
+        }
+      : editingBooking.details,
+  };
 
   if (editingBooking.id) {
-    await bookingsService.update(editingBooking.id, editingBooking);
+    await bookingsService.update(editingBooking.id, bookingData);
   } else {
     await bookingsService.add({
-      ...editingBooking,
+      ...bookingData,
       type: activeTab,
-      date:
-        editingBooking.date ||
-        new Date().toISOString().split("T")[0],
+      date: bookingData.date || today,
     });
   }
 
   setShowAddModal(false);
   setEditingBooking(null);
+  setImageUploadError('');
 };
 
 const deleteBooking = async (id: string) => {
@@ -386,24 +396,33 @@ const deleteBooking = async (id: string) => {
             )}
           </div>
 
-          <div   className="flex items-center justify-between p-3 rounded-2xl border border-black/5"   style={{ backgroundColor: 'var(--trip-background)' }} >
-            <div className="flex flex-col">
-              <span className="text-[8px] font-bold text-[var(--trip-text)] uppercase tracking-widest opacity-60 mb-0.5">{dateLabel}</span>
-              <span className="text-sm font-bold text-[var(--trip-text)]">{booking.date}</span>
+          {booking.type === 'hotel' ? (
+            <div className="grid grid-cols-2 gap-3 p-3 rounded-2xl border border-black/5" style={{ backgroundColor: 'var(--trip-background)' }}>
+              <div className="flex flex-col gap-1">
+                <span className="text-[8px] font-bold text-[var(--trip-text)] uppercase tracking-widest opacity-60">CHECK-IN 入住</span>
+                <span className="text-sm font-bold text-[var(--trip-text)]">{booking.details.checkInDate || booking.date || '--'}</span>
+                <span className="text-xs font-bold text-[var(--trip-primary)]">{booking.details.checkIn || '--:--'}</span>
+              </div>
+              <div className="flex flex-col gap-1 text-right">
+                <span className="text-[8px] font-bold text-[var(--trip-text)] uppercase tracking-widest opacity-60">CHECK-OUT 退房</span>
+                <span className="text-sm font-bold text-[var(--trip-text)]">{booking.details.checkOutDate || '--'}</span>
+                <span className="text-xs font-bold text-[var(--trip-primary)]">{booking.details.checkOut || '--:--'}</span>
+              </div>
             </div>
-            {booking.type === 'activity' && booking.details.time && (
-              <div className="flex flex-col text-right">
-                <span className="text-[8px] font-bold text-[var(--trip-text)] uppercase tracking-widest opacity-60 mb-0.5">TIME</span>
-                <span className="text-sm font-bold text-[var(--trip-text)]">{booking.details.time}</span>
+          ) : (
+            <div className="flex items-center justify-between p-3 rounded-2xl border border-black/5" style={{ backgroundColor: 'var(--trip-background)' }}>
+              <div className="flex flex-col">
+                <span className="text-[8px] font-bold text-[var(--trip-text)] uppercase tracking-widest opacity-60 mb-0.5">{dateLabel}</span>
+                <span className="text-sm font-bold text-[var(--trip-text)]">{booking.date}</span>
               </div>
-            )}
-            {booking.type === 'hotel' && booking.details.checkIn && (
-              <div className="flex flex-col text-right">
-                <span className="text-[8px] font-bold text-[var(--trip-text)] uppercase tracking-widest opacity-60 mb-0.5">CHECK-IN</span>
-                <span className="text-sm font-bold text-[var(--trip-text)]">{booking.details.checkIn}</span>
-              </div>
-            )}
-          </div>
+              {booking.type === 'activity' && booking.details.time && (
+                <div className="flex flex-col text-right">
+                  <span className="text-[8px] font-bold text-[var(--trip-text)] uppercase tracking-widest opacity-60 mb-0.5">TIME</span>
+                  <span className="text-sm font-bold text-[var(--trip-text)]">{booking.details.time}</span>
+                </div>
+              )}
+            </div>
+          )}
 
           {booking.details.info && (
             <div className="px-1">
@@ -556,11 +575,40 @@ const deleteBooking = async (id: string) => {
                     />
                 </div>
               </div>
+            ) : activeTab === 'hotel' ? (
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-[9px] font-bold text-[var(--trip-text)] uppercase tracking-widest pl-1">CHECK-IN 入住日期</label>
+                  <input
+                    type="date"
+                    value={editingBooking.details?.checkInDate || editingBooking.date || ''}
+                    onChange={(e) => setEditingBooking({
+                      ...editingBooking,
+                      date: e.target.value,
+                      details: { ...editingBooking.details, checkInDate: e.target.value },
+                    })}
+                    className="w-full h-[56px] p-3 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-xs"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[9px] font-bold text-[var(--trip-text)] uppercase tracking-widest pl-1">CHECK-OUT 退房日期</label>
+                  <input
+                    type="date"
+                    value={editingBooking.details?.checkOutDate || ''}
+                    min={editingBooking.details?.checkInDate || editingBooking.date || undefined}
+                    onChange={(e) => setEditingBooking({
+                      ...editingBooking,
+                      details: { ...editingBooking.details, checkOutDate: e.target.value },
+                    })}
+                    className="w-full h-[56px] p-3 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)] text-xs"
+                  />
+                </div>
+              </div>
             ) : (
               <div className="space-y-1">
                 <label className="text-[9px] font-bold text-[var(--trip-text)] uppercase tracking-widest pl-1">日期</label>
-                <input 
-                  type="date" 
+                <input
+                  type="date"
                   value={editingBooking.date || ''}
                   onChange={(e) => setEditingBooking({ ...editingBooking, date: e.target.value })}
                   className="w-full h-[56px] p-4 bg-[var(--trip-background)] border-2 border-[var(--trip-primary)] rounded-2xl font-bold text-[var(--trip-text)]"
@@ -679,24 +727,41 @@ const deleteBooking = async (id: string) => {
             {(activeTab === 'hotel' || activeTab === 'activity') && (
               <div className="space-y-1.5">
                 <label className="text-[9px] font-bold text-[var(--trip-text)] uppercase tracking-widest pl-1">照片上傳</label>
-                <div 
+                <button
+                  type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full h-24 border-2 border-dashed border-[var(--trip-primary)] rounded-2xl flex flex-col items-center justify-center cursor-pointer transition-all overflow-hidden shadow-inner" style={{ backgroundColor: 'var(--trip-background)' }}
+                  disabled={isUploadingImage}
+                  className="w-full h-36 border-2 border-dashed border-[var(--trip-primary)] rounded-2xl flex flex-col items-center justify-center cursor-pointer transition-all overflow-hidden shadow-inner disabled:opacity-60"
+                  style={{ backgroundColor: 'var(--trip-background)' }}
                 >
-                  {editingBooking.details?.image ? (
-                    <img src={editingBooking.details.image} className="w-full h-full object-cover" alt="Preview" />
+                  {isUploadingImage ? (
+                    <>
+                      <i className="fa-solid fa-spinner animate-spin text-xl text-[var(--trip-primary)] mb-2"></i>
+                      <span className="text-[9px] font-bold text-[var(--trip-primary)]">圖片上傳中...</span>
+                    </>
+                  ) : editingBooking.details?.image ? (
+                    <>
+                      <img src={editingBooking.details.image} className="w-full h-full object-cover" alt="照片預覽" />
+                      <span className="absolute sr-only">點擊更換照片</span>
+                    </>
                   ) : (
                     <>
                       <i className="fa-solid fa-camera text-xl text-[var(--trip-primary)] mb-1"></i>
-                      <span className="text-[8px] font-bold text-[var(--trip-primary)] uppercase tracking-widest">點擊上傳</span>
+                      <span className="text-[9px] font-bold text-[var(--trip-primary)] uppercase tracking-widest">點擊選擇照片</span>
                     </>
                   )}
-                </div>
+                </button>
                 <input type="file" ref={fileInputRef} onChange={handleImageUpload} accept="image/*" className="hidden" />
+                {imageUploadError && (
+                  <p className="text-[10px] leading-relaxed font-bold text-[var(--trip-accent)] px-1">{imageUploadError}</p>
+                )}
+                {editingBooking.details?.image && !isUploadingImage && (
+                  <p className="text-[9px] text-[var(--trip-text)]/50 px-1">已選擇照片，儲存預訂後會保留。</p>
+                )}
               </div>
             )}
 
-            <NordicButton onClick={handleSave} className="w-full py-4 bg-[var(--trip-primary)] text-white font-bold mt-2 shadow-xl border-none tracking-widest uppercase text-xs">
+            <NordicButton onClick={handleSave} disabled={isUploadingImage} className="w-full py-4 bg-[var(--trip-primary)] text-white font-bold mt-2 shadow-xl border-none tracking-widest uppercase text-xs">
               儲存預訂資訊
             </NordicButton>
           </div>
