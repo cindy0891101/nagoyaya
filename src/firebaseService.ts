@@ -135,6 +135,24 @@ export const dbService = {
     }
   },
 };
+// 預訂圖片上傳：先確認匿名登入，再依旅行 ID 分開存放圖片
+export const uploadBookingImage = async (
+  bookingId: string,
+  file: File
+): Promise<string> => {
+  const tripId = currentTripId;
+  await ensureAuthReady();
+
+  const safeFile = await compressImage(file);
+  const imageRef = ref(
+    storage,
+    `bookings/${tripId}/${bookingId}_${Date.now()}.jpg`
+  );
+
+  await uploadBytes(imageRef, safeFile);
+  return getDownloadURL(imageRef);
+};
+
 export const bookingsService = {
   subscribe: (cb: (data: any[]) => void) => {
     const tripId = currentTripId;
