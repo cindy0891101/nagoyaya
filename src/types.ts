@@ -47,6 +47,8 @@ export interface Booking {
     
     // 飯店/活動/交通票共通
     address?: string;
+    checkInDate?: string;
+    checkOutDate?: string;
     checkIn?: string;
     checkOut?: string;
     time?: string;
