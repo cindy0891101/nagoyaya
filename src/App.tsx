@@ -46,9 +46,15 @@ const writeTripsCache = (trips: TripSummary[]) => {
 
 const App: React.FC = () => {
   // 旅行目錄
-  const [trips, setTrips] = useState<TripSummary[]>([]);
-  const [selectedTripId, setSelectedTripId] = useState<string | null>(null);
-  const [isLoadingTrips, setIsLoadingTrips] = useState(true);
+  const [trips, setTrips] = useState<TripSummary[]>(() => readTripsCache());
+  const [selectedTripId, setSelectedTripId] = useState<string | null>(() => {
+    const lastTripId = localStorage.getItem('lastSelectedTripId');
+    if (lastTripId) setCurrentTripId(lastTripId);
+    return lastTripId;
+  });
+  const [isLoadingTrips, setIsLoadingTrips] = useState(() =>
+    !localStorage.getItem('lastSelectedTripId') && readTripsCache().length === 0
+  );
   const [showCreateTrip, setShowCreateTrip] = useState(false);
 
   const [newTripName, setNewTripName] = useState('');
