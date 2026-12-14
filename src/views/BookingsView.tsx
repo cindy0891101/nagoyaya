@@ -172,7 +172,7 @@ const deleteBooking = async (id: string) => {
               <div className="flex-grow flex flex-col items-center justify-center px-6 pt-1">
                 <div className="text-[9px] text-[var(--trip-text)]/20 font-bold mb-2 tracking-widest uppercase">FLIGHT</div>
                 <div className="w-full border-t border-dashed border-[var(--trip-primary)]/20 relative flex items-center justify-center">
-                  <i className="fa-solid fa-plane text-white/80 text-base bg-[var(--trip-primary)] px-2 -rotate-45 absolute top-[-9px]"></i>
+                  <i className="fa-solid fa-plane text-[var(--trip-primary)] text-base -rotate-45 absolute top-[-9px]"></i>
                   {flight.details.voucherUrl && (
                     <a 
                       href={flight.details.voucherUrl} 
