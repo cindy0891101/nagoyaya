@@ -49,12 +49,20 @@ const App: React.FC = () => {
   const [trips, setTrips] = useState<TripSummary[]>(() => readTripsCache());
   const [selectedTripId, setSelectedTripId] = useState<string | null>(() => {
     const lastTripId = localStorage.getItem('lastSelectedTripId');
-    if (lastTripId) setCurrentTripId(lastTripId);
-    return lastTripId;
+    const hasCachedTrip = readTripsCache().some(trip => trip.id === lastTripId);
+    if (lastTripId && hasCachedTrip) {
+      setCurrentTripId(lastTripId);
+      return lastTripId;
+    }
+    return null;
   });
-  const [isLoadingTrips, setIsLoadingTrips] = useState(() =>
-    !localStorage.getItem('lastSelectedTripId') && readTripsCache().length === 0
-  );
+  const [isLoadingTrips, setIsLoadingTrips] = useState(() => {
+    const lastTripId = localStorage.getItem('lastSelectedTripId');
+    const cachedTrips = readTripsCache();
+    return lastTripId
+      ? !cachedTrips.some(trip => trip.id === lastTripId) && cachedTrips.length === 0
+      : cachedTrips.length === 0;
+  });
   const [showCreateTrip, setShowCreateTrip] = useState(false);
 
   const [newTripName, setNewTripName] = useState('');
@@ -99,12 +107,16 @@ const [isSavingTheme, setIsSavingTheme] = useState(false);
     const cachedTrips = readTripsCache();
     const cachedSelectedTrip = cachedTrips.find(trip => trip.id === lastTripId);
 
-    // 有上次旅行紀錄時，不必等完整旅行目錄下載完才顯示原本的旅程。
+    // 有上次旅行快取時立即恢復；沒有快取則等單趟旅行資料取回後再進入。
     if (lastTripId) {
       if (cachedTrips.length > 0) setTrips(cachedTrips);
-      setCurrentTripId(lastTripId);
-      setSelectedTripId(lastTripId);
-      setIsLoadingTrips(false);
+      if (cachedSelectedTrip) {
+        setCurrentTripId(lastTripId);
+        setSelectedTripId(lastTripId);
+        setIsLoadingTrips(false);
+      } else {
+        setIsLoadingTrips(cachedTrips.length === 0);
+      }
     } else if (cachedTrips.length > 0) {
       // 尚未選擇旅行時，先顯示上次快取的目錄，背景再更新。
       setTrips(cachedTrips);
@@ -122,6 +134,8 @@ const [isSavingTheme, setIsSavingTheme] = useState(false);
           if (cancelled) return;
 
           if (selectedTrip) {
+            setCurrentTripId(lastTripId);
+            setSelectedTripId(lastTripId);
             setTrips(current => {
               const exists = current.some(trip => trip.id === selectedTrip.id);
               const updated = exists
