@@ -9,7 +9,6 @@ import {
   updateDoc,
   setDoc,
   getDocs,
-  getDoc,
   enableIndexedDbPersistence,
 } from 'firebase/firestore';
 import {
@@ -60,44 +59,9 @@ export const storage = getStorage(app);
 
 const auth = getAuth(app);
 
-let authReadyPromise: Promise<void> | null = null;
-
 async function ensureAuthReady(): Promise<void> {
   if (auth.currentUser) return;
-  if (authReadyPromise) return authReadyPromise;
-
-  authReadyPromise = new Promise<void>((resolve, reject) => {
-    let unsubscribe = () => {};
-    let signInStarted = false;
-
-    unsubscribe = onAuthStateChanged(
-      auth,
-      (user) => {
-        if (user) {
-          unsubscribe();
-          authReadyPromise = null;
-          resolve();
-          return;
-        }
-
-        if (!signInStarted) {
-          signInStarted = true;
-          signInAnonymously(auth).catch((error) => {
-            unsubscribe();
-            authReadyPromise = null;
-            reject(error);
-          });
-        }
-      },
-      (error) => {
-        unsubscribe();
-        authReadyPromise = null;
-        reject(error);
-      }
-    );
-  });
-
-  return authReadyPromise;
+  await signInAnonymously(auth);
 }
 enableIndexedDbPersistence(db).catch((err) => {
   console.warn('IndexedDB persistence failed:', err.code);
@@ -142,75 +106,26 @@ export async function uploadMemberAvatar(
   return url;
 }
 
-type TripFieldListener = {
-  field: string;
-  callback: (data: any) => void;
-};
-
-type TripFieldSubscription = {
-  unsubscribe: () => void;
-  listeners: Set<TripFieldListener>;
-};
-
-// 同一趟旅行的主文件共用一個即時監聽，再分發各欄位資料。
-const tripFieldSubscriptions = new Map<string, TripFieldSubscription>();
-
 export const dbService = {
-  initAuth: () => ensureAuthReady(),
+  initAuth: () =>
+    new Promise((resolve) => {
+      onAuthStateChanged(auth, (user) => {
+        if (!user) signInAnonymously(auth);
+        resolve(user);
+      });
+    }),
 
   subscribeField: (field: string, cb: (data: any) => void) => {
     const tripId = currentTripId;
-    const listener: TripFieldListener = { field, callback: cb };
-    let cancelled = false;
-    let attached = false;
+    const ref = doc(db, 'trips', tripId);
 
-    const attachListener = () => {
-      if (cancelled) return;
-
-      let subscription = tripFieldSubscriptions.get(tripId);
-      if (!subscription) {
-        const listeners = new Set<TripFieldListener>([listener]);
-        const unsubscribe = onSnapshot(
-          doc(db, 'trips', tripId),
-          (snap) => {
-            const tripData = snap.exists() ? snap.data() : {};
-            listeners.forEach((item) => item.callback(tripData[item.field]));
-          },
-          (error) => {
-            console.error(`讀取旅行 ${tripId} 即時資料失敗：`, error);
-          }
-        );
-
-        subscription = { unsubscribe, listeners };
-        tripFieldSubscriptions.set(tripId, subscription);
-      } else {
-        subscription.listeners.add(listener);
-      }
-      attached = true;
-    };
-
-    void ensureAuthReady().then(attachListener).catch((error) => {
-      console.error(`初始化旅行 ${tripId} 即時資料失敗：`, error);
+    return onSnapshot(ref, (snap) => {
+      cb(snap.exists() ? snap.data()[field] : undefined);
     });
-
-    return () => {
-      cancelled = true;
-      if (!attached) return;
-
-      const current = tripFieldSubscriptions.get(tripId);
-      if (!current) return;
-
-      current.listeners.delete(listener);
-      if (current.listeners.size === 0) {
-        current.unsubscribe();
-        tripFieldSubscriptions.delete(tripId);
-      }
-    };
   },
 
   updateField: async (field: string, value: any) => {
     const tripId = currentTripId;
-    await ensureAuthReady();
     const ref = doc(db, 'trips', tripId);
 
     try {
@@ -241,35 +156,26 @@ export const uploadBookingImage = async (
 export const bookingsService = {
   subscribe: (cb: (data: any[]) => void) => {
     const tripId = currentTripId;
-    let cancelled = false;
-    let unsubscribe: (() => void) | null = null;
 
-    void ensureAuthReady().then(() => {
-      if (cancelled) return;
+    const colRef = collection(
+      db,
+      'trips',
+      tripId,
+      'bookings'
+    );
 
-      const colRef = collection(db, 'trips', tripId, 'bookings');
-      unsubscribe = onSnapshot(colRef, (snap) => {
-        const list = snap.docs.map(d => ({
-          id: d.id,
-          ...d.data(),
-        }));
-        cb(list);
-      }, (error) => {
-        console.error(`讀取旅行 ${tripId} 預訂資料失敗：`, error);
-      });
-    }).catch((error) => {
-      console.error(`初始化旅行 ${tripId} 預訂資料失敗：`, error);
+    return onSnapshot(colRef, (snap) => {
+      const list = snap.docs.map(d => ({
+        id: d.id,
+        ...d.data(),
+      }));
+
+      cb(list);
     });
-
-    return () => {
-      cancelled = true;
-      unsubscribe?.();
-    };
   },
 
   add: async (booking: any) => {
     const tripId = currentTripId;
-    await ensureAuthReady();
 
     const colRef = collection(
       db,
@@ -283,7 +189,6 @@ export const bookingsService = {
 
   update: async (id: string, booking: any) => {
     const tripId = currentTripId;
-    await ensureAuthReady();
 
     const docRef = doc(
       db,
@@ -298,7 +203,6 @@ export const bookingsService = {
 
   delete: async (id: string) => {
     const tripId = currentTripId;
-    await ensureAuthReady();
 
     const docRef = doc(
       db,
@@ -335,10 +239,23 @@ export interface TripSummary {
   theme: TripTheme;
 }
 
+// 取得所有旅行
+export const getTrips = async (): Promise<TripSummary[]> => {
+  await ensureAuthReady();
 
-const toTripSummary = (id: string, data: Record<string, any>): TripSummary => ({
-  id,
-  name: data.name || (id === 'trip_2025_nordic_master' ? '北歐之旅' : '未命名旅行'),
+  const tripsRef = collection(db, 'trips');
+  const snapshot = await getDocs(tripsRef);
+
+  return snapshot.docs.map((tripDoc) => {
+    const data = tripDoc.data();
+
+  return {
+  id: tripDoc.id,
+  name:
+    data.name ||
+    (tripDoc.id === 'trip_2025_nordic_master'
+      ? '北歐之旅'
+      : '未命名旅行'),
   destination: data.destination || '',
   startDate: data.startDate || '',
   endDate: data.endDate || '',
@@ -350,26 +267,9 @@ const toTripSummary = (id: string, data: Record<string, any>): TripSummary => ({
     accent: data.theme?.accent || '#DC8670',
     text: data.theme?.text || '#2B2C2B',
     nav: data.theme?.nav || '#2B2C2B',
-  },
-});
-
-// 只讀取指定旅行的基本資料，避免重開 App 時先下載所有旅行文件。
-export const getTrip = async (tripId: string): Promise<TripSummary | null> => {
-  await ensureAuthReady();
-  const snapshot = await getDoc(doc(db, 'trips', tripId));
-  return snapshot.exists() ? toTripSummary(snapshot.id, snapshot.data()) : null;
-};
-
-// 取得所有旅行
-export const getTrips = async (): Promise<TripSummary[]> => {
-  await ensureAuthReady();
-
-  const tripsRef = collection(db, 'trips');
-  const snapshot = await getDocs(tripsRef);
-
-  return snapshot.docs.map((tripDoc) =>
-    toTripSummary(tripDoc.id, tripDoc.data())
-  );
+        },
+      };
+    });
 };
 // 建立新旅行
 export const createTrip = async (trip: {
