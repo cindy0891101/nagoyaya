@@ -209,8 +209,8 @@ export const dbService = {
   },
 
   updateField: async (field: string, value: any) => {
-    await ensureAuthReady();
     const tripId = currentTripId;
+    await ensureAuthReady();
     const ref = doc(db, 'trips', tripId);
 
     try {
@@ -268,8 +268,8 @@ export const bookingsService = {
   },
 
   add: async (booking: any) => {
-    await ensureAuthReady();
     const tripId = currentTripId;
+    await ensureAuthReady();
 
     const colRef = collection(
       db,
@@ -282,8 +282,8 @@ export const bookingsService = {
   },
 
   update: async (id: string, booking: any) => {
-    await ensureAuthReady();
     const tripId = currentTripId;
+    await ensureAuthReady();
 
     const docRef = doc(
       db,
@@ -297,8 +297,8 @@ export const bookingsService = {
   },
 
   delete: async (id: string) => {
-    await ensureAuthReady();
     const tripId = currentTripId;
+    await ensureAuthReady();
 
     const docRef = doc(
       db,
