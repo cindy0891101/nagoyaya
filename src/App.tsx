@@ -14,9 +14,35 @@ import {
   createTrip,
   updateTrip,
   deleteTrip,
+  getTrip,
   setCurrentTripId,
 } from './firebaseService';
 import type { TripSummary, TripTheme } from './firebaseService';
+
+const TRIPS_CACHE_KEY = 'travelTripsDirectoryCache';
+
+const readTripsCache = (): TripSummary[] => {
+  try {
+    const raw = localStorage.getItem(TRIPS_CACHE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((trip): trip is TripSummary =>
+          Boolean(trip && typeof trip === 'object' && typeof (trip as TripSummary).id === 'string')
+        )
+      : [];
+  } catch {
+    return [];
+  }
+};
+
+const writeTripsCache = (trips: TripSummary[]) => {
+  try {
+    localStorage.setItem(TRIPS_CACHE_KEY, JSON.stringify(trips));
+  } catch (error) {
+    console.warn('旅行目錄快取寫入失敗：', error);
+  }
+};
 
 const App: React.FC = () => {
   // 旅行目錄
@@ -60,35 +86,74 @@ const [showThemeModal, setShowThemeModal] = useState(false);
 const [themeDraft, setThemeDraft] = useState<TripTheme | null>(null);
 const [isSavingTheme, setIsSavingTheme] = useState(false);
 
-  // 初始化登入並讀取旅行目錄
+  // 初始化登入：先恢復上次開啟的旅行，再於背景驗證及更新資料。
   useEffect(() => {
-    const loadTrips = async () => {
+    let cancelled = false;
+    const lastTripId = localStorage.getItem('lastSelectedTripId');
+    const cachedTrips = readTripsCache();
+    const cachedSelectedTrip = cachedTrips.find(trip => trip.id === lastTripId);
+
+    // 有上次旅行紀錄時，不必等完整旅行目錄下載完才顯示原本的旅程。
+    if (lastTripId) {
+      if (cachedTrips.length > 0) setTrips(cachedTrips);
+      setCurrentTripId(lastTripId);
+      setSelectedTripId(lastTripId);
+      setIsLoadingTrips(false);
+    } else if (cachedTrips.length > 0) {
+      // 尚未選擇旅行時，先顯示上次快取的目錄，背景再更新。
+      setTrips(cachedTrips);
+      setIsLoadingTrips(false);
+    }
+
+    const loadInitialData = async () => {
       try {
         await dbService.initAuth();
+        if (cancelled) return;
 
-        const data = await getTrips();
-        setTrips(data);
+        if (lastTripId) {
+          // 恢復旅程只讀取該旅行文件，不先下載所有旅行。
+          const selectedTrip = await getTrip(lastTripId);
+          if (cancelled) return;
 
-        // 讀取上次選擇的旅行
-        const lastTripId = localStorage.getItem('lastSelectedTripId');
-
-        // 確認上次選擇的旅行仍然存在
-        if (lastTripId && data.some(trip => trip.id === lastTripId)) {
-          setCurrentTripId(lastTripId);
-          setSelectedTripId(lastTripId);
+          if (selectedTrip) {
+            setTrips(current => {
+              const exists = current.some(trip => trip.id === selectedTrip.id);
+              const updated = exists
+                ? current.map(trip => trip.id === selectedTrip.id ? selectedTrip : trip)
+                : [...current, selectedTrip];
+              if (cachedTrips.length > 0) writeTripsCache(updated);
+              return updated;
+            });
+          } else {
+            // 上次選擇的旅行已不存在，回到旅行目錄並重新取得完整清單。
+            localStorage.removeItem('lastSelectedTripId');
+            setSelectedTripId(null);
+            const data = await getTrips();
+            if (cancelled) return;
+            setTrips(data);
+            writeTripsCache(data);
+          }
         } else {
-          // 沒有紀錄或旅行已不存在，就顯示旅行目錄
-          localStorage.removeItem('lastSelectedTripId');
+          const data = await getTrips();
+          if (cancelled) return;
+          setTrips(data);
+          writeTripsCache(data);
         }
       } catch (error) {
-        console.error('讀取旅行目錄失敗：', error);
-        alert('讀取旅行目錄失敗，請確認網路及 Firebase 權限。');
+        if (lastTripId && cachedSelectedTrip) {
+          // 網路暫時無法連線時，保留本機已快取的旅行資料供離線查看。
+          console.warn('無法更新上次旅行資料，先使用本機快取：', error);
+        } else {
+          console.error('讀取旅行資料失敗：', error);
+          alert('讀取旅行資料失敗，請確認網路及 Firebase 權限。');
+        }
       } finally {
-        setIsLoadingTrips(false);
+        if (!cancelled) setIsLoadingTrips(false);
       }
     };
 
-    loadTrips();
+    void loadInitialData();
+    return () => { cancelled = true; };
   }, []);
 
   // 選擇旅行
@@ -105,12 +170,30 @@ const [isSavingTheme, setIsSavingTheme] = useState(false);
     setSharedDriveUrl('');
   };
 
-  // 返回旅行目錄
+  // 返回旅行目錄：先顯示快取，再背景更新完整目錄。
   const handleBackToDirectory = () => {
     setSelectedTripId(null);
     setIsEditMode(false);
     setShowLockModal(false);
     setActiveTab('schedule');
+
+    const cachedTrips = readTripsCache();
+    if (cachedTrips.length > 0) {
+      setTrips(cachedTrips);
+      setIsLoadingTrips(false);
+    } else {
+      setIsLoadingTrips(true);
+    }
+
+    void getTrips()
+      .then(data => {
+        setTrips(data);
+        writeTripsCache(data);
+      })
+      .catch(error => {
+        console.error('更新旅行目錄失敗：', error);
+      })
+      .finally(() => setIsLoadingTrips(false));
   };
 
   // 新增旅行
@@ -132,6 +215,7 @@ const [isSavingTheme, setIsSavingTheme] = useState(false);
 
       const updatedTrips = await getTrips();
       setTrips(updatedTrips);
+      writeTripsCache(updatedTrips);
 
       setShowCreateTrip(false);
       setNewTripName('');
@@ -230,7 +314,9 @@ const handleUpdateTrip = async () => {
       endDate: editTripEndDate,
     });
 
-    setTrips(await getTrips());
+    const updatedTrips = await getTrips();
+    setTrips(updatedTrips);
+    writeTripsCache(updatedTrips);
     setEditingTrip(null);
 
     alert('旅行資料已更新！');
@@ -259,7 +345,11 @@ const handleConfirmDeleteTrip = async () => {
 
     await deleteTrip(tripToDelete.id);
 
-    setTrips(prev => prev.filter(trip => trip.id !== tripToDelete.id));
+    setTrips(prev => {
+      const updated = prev.filter(trip => trip.id !== tripToDelete.id);
+      writeTripsCache(updated);
+      return updated;
+    });
 
     if (localStorage.getItem('lastSelectedTripId') === tripToDelete.id) {
       localStorage.removeItem('lastSelectedTripId');
@@ -430,13 +520,15 @@ const handleSaveTheme = async () => {
 
     await dbService.updateField('theme', themeDraft);
 
-    setTrips(prev =>
-      prev.map(trip =>
+    setTrips(prev => {
+      const updated = prev.map(trip =>
         trip.id === selectedTripId
           ? { ...trip, theme: { ...themeDraft } }
           : trip
-      )
-    );
+      );
+      writeTripsCache(updated);
+      return updated;
+    });
 
     setShowThemeModal(false);
     alert('主題顏色已儲存！');
