@@ -161,28 +161,42 @@ export const dbService = {
   subscribeField: (field: string, cb: (data: any) => void) => {
     const tripId = currentTripId;
     const listener: TripFieldListener = { field, callback: cb };
-    let subscription = tripFieldSubscriptions.get(tripId);
+    let cancelled = false;
+    let attached = false;
 
-    if (!subscription) {
-      const listeners = new Set<TripFieldListener>([listener]);
-      const unsubscribe = onSnapshot(
-        doc(db, 'trips', tripId),
-        (snap) => {
-          const tripData = snap.exists() ? snap.data() : {};
-          listeners.forEach((item) => item.callback(tripData[item.field]));
-        },
-        (error) => {
-          console.error(`讀取旅行 ${tripId} 即時資料失敗：`, error);
-        }
-      );
+    const attachListener = () => {
+      if (cancelled) return;
 
-      subscription = { unsubscribe, listeners };
-      tripFieldSubscriptions.set(tripId, subscription);
-    } else {
-      subscription.listeners.add(listener);
-    }
+      let subscription = tripFieldSubscriptions.get(tripId);
+      if (!subscription) {
+        const listeners = new Set<TripFieldListener>([listener]);
+        const unsubscribe = onSnapshot(
+          doc(db, 'trips', tripId),
+          (snap) => {
+            const tripData = snap.exists() ? snap.data() : {};
+            listeners.forEach((item) => item.callback(tripData[item.field]));
+          },
+          (error) => {
+            console.error(`讀取旅行 ${tripId} 即時資料失敗：`, error);
+          }
+        );
+
+        subscription = { unsubscribe, listeners };
+        tripFieldSubscriptions.set(tripId, subscription);
+      } else {
+        subscription.listeners.add(listener);
+      }
+      attached = true;
+    };
+
+    void ensureAuthReady().then(attachListener).catch((error) => {
+      console.error(`初始化旅行 ${tripId} 即時資料失敗：`, error);
+    });
 
     return () => {
+      cancelled = true;
+      if (!attached) return;
+
       const current = tripFieldSubscriptions.get(tripId);
       if (!current) return;
 
@@ -195,6 +209,7 @@ export const dbService = {
   },
 
   updateField: async (field: string, value: any) => {
+    await ensureAuthReady();
     const tripId = currentTripId;
     const ref = doc(db, 'trips', tripId);
 
@@ -226,25 +241,34 @@ export const uploadBookingImage = async (
 export const bookingsService = {
   subscribe: (cb: (data: any[]) => void) => {
     const tripId = currentTripId;
+    let cancelled = false;
+    let unsubscribe: (() => void) | null = null;
 
-    const colRef = collection(
-      db,
-      'trips',
-      tripId,
-      'bookings'
-    );
+    void ensureAuthReady().then(() => {
+      if (cancelled) return;
 
-    return onSnapshot(colRef, (snap) => {
-      const list = snap.docs.map(d => ({
-        id: d.id,
-        ...d.data(),
-      }));
-
-      cb(list);
+      const colRef = collection(db, 'trips', tripId, 'bookings');
+      unsubscribe = onSnapshot(colRef, (snap) => {
+        const list = snap.docs.map(d => ({
+          id: d.id,
+          ...d.data(),
+        }));
+        cb(list);
+      }, (error) => {
+        console.error(`讀取旅行 ${tripId} 預訂資料失敗：`, error);
+      });
+    }).catch((error) => {
+      console.error(`初始化旅行 ${tripId} 預訂資料失敗：`, error);
     });
+
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
   },
 
   add: async (booking: any) => {
+    await ensureAuthReady();
     const tripId = currentTripId;
 
     const colRef = collection(
@@ -258,6 +282,7 @@ export const bookingsService = {
   },
 
   update: async (id: string, booking: any) => {
+    await ensureAuthReady();
     const tripId = currentTripId;
 
     const docRef = doc(
@@ -272,6 +297,7 @@ export const bookingsService = {
   },
 
   delete: async (id: string) => {
+    await ensureAuthReady();
     const tripId = currentTripId;
 
     const docRef = doc(
